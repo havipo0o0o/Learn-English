@@ -1,0 +1,9 @@
+# Repo nay PUBLIC. Chan tat ca, chi cho phep nhung thu duoc liet ke ben duoi.
+# (CV, tai lieu ca nhan, ban luyen noi C++ va app cu khong bao gio duoc day len)
+/*
+!/.gitignore
+!/README.md
+!/ha_toeic.txt
+!/docs/
+!/tools/
+__pycache__/

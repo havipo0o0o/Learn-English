@@ -1,0 +1,23 @@
+// Video YouTube ngắn (mã, tiêu đề, giây, kênh, nhóm). Chỉ nhúng video, không lưu lời thoại của tác giả trong repo.
+export default [
+["Wb6Oc1_SdJw","Participating in meetings (B1-B2)",221,"Elena Adamova","Họp"],
+["z-8o9sp8YIA","Business Meeting Conversation",205,"Pocket Passport","Họp"],
+["3WrZMzqpFTc","Weekly Meeting Example",99,"WakeUpNYCTV","Họp"],
+["G2gFxkRxdcE","Arranging a Meeting",81,"TalkEnglish","Họp"],
+["mNNPpWJ_tMU","Daily stand-up meeting practice #1",189,"E4D","Stand-up"],
+["80OXdox9b8Y","DevTalk: Daily Stand-up Meeting",212,"DevTalk at Work","Stand-up"],
+["nbyv3P2_YWk","Coffee Break: Small Talk with a Coworker",154,"English Together","Xã giao"],
+["KysPzRkN9uw","Ep 10: Small talk",121,"ABC Education","Xã giao"],
+["Aj-EnsvU5Q0","English at Work",239,"BBC Learning English","Xã giao"],
+["3-QoPcJHQws","Emails: Formal and informal language",175,"British Council","Email"],
+["ZnSfEklfo34","Emails: Cc and Bcc explained",171,"British Council","Email"],
+["vut20X43naE","5 Essential Phrases for Zoom Meetings",231,"English For Tech Professionals","Họp online"],
+["hcDzepfy8CM","Practice meeting features in Teams",77,"Microsoft Teams","Họp online"],
+["5J3w9oLsulM","3 ways to collaborate in a Teams meeting",116,"Microsoft Teams","Họp online"],
+["IGltLzDU9Bs","What is a Software Bug?",104,"Eye on Tech","Phần mềm"],
+["TRcReyRYIMg","What is Scrum?",81,"Scrum Alliance","Phần mềm"],
+["iJ_sl6J8PRg","Scrum under 3 minutes",194,"upGrad KnowledgeHut","Phần mềm"],
+["2ReR1YJrNOM","What is Git? Explained in 2 Minutes",160,"Programming with Mosh","Phần mềm"],
+["F9WgF1K_K2g","Pivot Tables Explained in 3 Minutes",193,"Excel Campus","Excel"],
+["txK0C6SkaMg","XLOOKUP Explained in 3 Minutes",213,"Excel Campus","Excel"],
+].map(([id, t, s, by, c]) => ({ id, t, s, by, c }));
