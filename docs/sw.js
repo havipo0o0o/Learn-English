@@ -1,7 +1,8 @@
-// Có mạng thì luôn lấy bản mới, mất mạng thì dùng bản đã lưu. Audio lưu lại sau lần nghe đầu.
-const C = "le-1";
-const CORE = ["./", "css/style.css", "manifest.webmanifest", "icons/icon.svg", ...["app", "ui", "diff", "words", "store", "ai", "speech", "grade", "boxes", "lookup", "youtube", "practice", "quiz", "assistant", "views/vocab", "views/video", "views/speak", "views/read", "views/translate", "views/misc"].map(x => `js/${x}.js`), ...["dialogues", "reading", "translate", "roleplay", "videos", "vocab/phase1", "vocab/phase2", "vocab/phase3", "vocab/it", "vocab/office", "vocab/noaudio"].map(x => `data/${x}.js`)];
-self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
+// Trang được lưu sẵn trên máy nên mở nhanh và chạy khi mất mạng. Audio lưu lại sau lần nghe đầu.
+// QUAN TRỌNG: mỗi lần sửa bất kỳ file nào trong docs/ thì tăng số ở dòng dưới, nếu không máy đã mở web sẽ vẫn dùng bản cũ.
+const C = "le-2";
+const CORE = ["./", "css/style.css", "fonts/noto-sans.woff2", "manifest.webmanifest", "icons/icon.svg", ...["app", "ui", "diff", "words", "store", "ai", "speech", "grade", "boxes", "lookup", "youtube", "practice", "quiz", "assistant", "views/vocab", "views/video", "views/speak", "views/read", "views/translate", "views/misc"].map(x => `js/${x}.js`), ...["dialogues", "reading", "translate", "roleplay", "videos", "vocab/phase1", "vocab/phase2", "vocab/phase3", "vocab/it", "vocab/office", "vocab/noaudio"].map(x => `data/${x}.js`)];
+self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE.map(x => new Request(x, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("le-") && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== location.origin) return;   // không đụng tới DeepSeek và YouTube
@@ -10,7 +11,7 @@ self.addEventListener("fetch", e => {
     // Lưu cả file; khi trình duyệt xin một đoạn (Range) thì trả đúng 206, Safari bắt buộc như vậy
     e.respondWith(caches.match(u.pathname).then(m => m || fetch(u.href).then(keep)).then(r => part(r, e.request.headers.get("range")))); return;
   }
-  e.respondWith(fetch(e.request).then(keep).catch(() => caches.match(u.pathname).then(m => m || (e.request.mode === "navigate" ? caches.match(new URL("./", self.registration.scope).pathname) : Response.error()))));
+  e.respondWith(caches.match(u.pathname).then(m => m || fetch(e.request).then(keep).catch(() => e.request.mode === "navigate" ? caches.match(new URL("./", self.registration.scope).pathname) : Response.error())));
 });
 async function part(r, range) {
   const m = r.status === 200 && range && range.match(/^bytes=(\d+)-(\d*)$/); if (!m) return r;

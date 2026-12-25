@@ -32,6 +32,8 @@ Không cần cài đặt hay build. Sửa file trong `docs/data/` rồi push:
 
 - `vocab/*.js`: từ vựng. `dialogues.js`: hội thoại. `reading.js`: bài đọc. `translate.js`: bài dịch. `roleplay.js`: tình huống nói. `videos.js`: video.
 
+**Mỗi lần sửa file trong `docs/`, tăng số phiên bản ở đầu `docs/sw.js`** (`le-2` thành `le-3`), nếu không máy đã mở web sẽ vẫn thấy bản cũ.
+
 Chạy thử trên máy: `python -m http.server -d docs 8000` rồi mở http://127.0.0.1:8000
 
 GitHub Pages: Settings → Pages → nhánh `master`, thư mục `/docs`.

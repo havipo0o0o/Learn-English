@@ -128,15 +128,21 @@ function startPractice(el) {
 let F = { q: "", c: "", s: "" };
 function list(el) {
   set(el, h`<div class="tools"><input type="search" placeholder="Tìm từ hoặc nghĩa" aria-label="Tìm từ" value="${F.q}"><select aria-label="Bộ từ"><option value="">Mọi bộ từ</option>${PACKS.map(p => h`<optgroup label="${p.name}">${Object.entries(p.cats).map(([k, v]) => h`<option value="${p.id}/${k}">${v}</option>`)}</optgroup>`)}<option value="mine/mine">Từ tôi lưu</option></select>
-    <select aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="new">Chưa học</option><option value="l">Đang học</option><option value="due">Cần ôn</option><option value="m">Đã thuộc</option></select></div><p class="fine cnt"></p><div class="list"></div>`);
+    <select aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="new">Chưa học</option><option value="l">Đang học</option><option value="due">Cần ôn</option><option value="m">Đã thuộc</option></select></div><p class="fine cnt"></p><div class="list"></div><i class="end"></i>`);
   const [sc, ss] = el.querySelectorAll("select"); sc.value = F.c; ss.value = F.s;
+  // Vẽ từng 16 dòng khi cuộn tới, để điện thoại yếu không phải vẽ cả kho từ một lúc
+  const box = $(".list", el), end = $(".end", el); let r = [], n = 0;
+  const row = x => { const s = status(x.w); return h`<button class="item" data-w="${x.w}"><span class="pic" aria-hidden="true">${x.p}</span><span><b lang="en">${x.w}</b><br>${x.vi}</span><span class="dot ${s[1]}">${s[0]}</span></button>`; };
+  const more = () => { if (n < r.length) { box.insertAdjacentHTML("beforeend", String(h`${r.slice(n, n += 16).map(row)}`)); io.unobserve(end); if (n < r.length) io.observe(end); } };
+  const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) more(); }, { rootMargin: "600px" });
+  box.onclick = e => { const b = e.target.closest("[data-w]"); if (b) openWord(find(b.dataset.w)); };
   const fill = () => {
-    const q = F.q.toLowerCase(), r = all().filter(x => (!F.c || `${x.pack}/${x.c}` === F.c) && (!q || (x.w + " " + x.vi).toLowerCase().includes(q)) && (!F.s || (F.s === "new" ? !D.p[x.w] : F.s === "due" ? isDue(x.w) : F.s === "m" ? mastered(x.w) : D.p[x.w] && !mastered(x.w))));
+    const q = F.q.toLowerCase(); r = all().filter(x => (!F.c || `${x.pack}/${x.c}` === F.c) && (!q || (x.w + " " + x.vi).toLowerCase().includes(q)) && (!F.s || (F.s === "new" ? !D.p[x.w] : F.s === "due" ? isDue(x.w) : F.s === "m" ? mastered(x.w) : D.p[x.w] && !mastered(x.w))));
     $(".cnt", el).textContent = `${r.length} từ`;
-    set($(".list", el), r.length ? r.map(x => { const s = status(x.w); return h`<button class="item" data-w="${x.w}"><span class="pic" aria-hidden="true">${x.p}</span><span><b lang="en">${x.w}</b><br>${x.vi}</span><span class="dot ${s[1]}">${s[0]}</span></button>`; }) : h`<p class="use">Không có từ nào khớp.</p>`);
-    on(el, "[data-w]", b => openWord(find(b.dataset.w)));
+    n = 0; set(box, r.length ? "" : h`<p class="use">Không có từ nào khớp.</p>`); more();
   };
   $("input", el).oninput = e => { F.q = e.target.value; fill(); }; sc.onchange = () => { F.c = sc.value; fill(); }; ss.onchange = () => { F.s = ss.value; fill(); }; fill();
+  return () => io.disconnect();
 }
 
 function home(el) {

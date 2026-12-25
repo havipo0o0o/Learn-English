@@ -63,7 +63,7 @@ function video(el, id) {
       stop() { all++; stopAll(); yt.pause(); },
       async playAll(f) {
         const me = ++all; stopAll(); let last = -1;
-        const k = setInterval(() => { if (me !== all || !el.isConnected) { clearInterval(k); return; } const t = yt.now(), i = segs.findLastIndex(s => t >= s.a); if (f && i >= 0 && i !== last && yt.state === 1) { last = i; f(i); } }, 200);
+        const k = setInterval(() => { if (me !== all || !el.isConnected) { clearInterval(k); return; } const t = yt.now(), i = segs.filter(s => t >= s.a).length - 1; if (f && i >= 0 && i !== last && yt.state === 1) { last = i; f(i); } }, 200);
         await yt.seg(0, yt.dur || v.s || 600, S.rate).catch(err); clearInterval(k);
       },
       edit(i, p) { Object.assign(segs[i], p); save(); },

@@ -48,5 +48,6 @@ document.addEventListener("keydown", e => {
 });
 
 theme(); route();
+if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener("controllerchange", () => toast("Web có bản mới. Tải lại trang để dùng."));
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 navigator.storage?.persist?.().catch?.(() => {});
