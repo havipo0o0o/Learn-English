@@ -1,7 +1,7 @@
 // Chấm điểm bằng AI: tiêu chí từng loại bài, phiếu điểm chung, hàng chờ "chấm sau".
 import { D, save, addScore, addErr, demote, usedWord } from "./store.js";
 import { ask, hasKey } from "./ai.js";
-import { h, set, on, spin, meter, tone, sayBtn } from "./ui.js";
+import { ic, h, set, on, spin, meter, tone, sayBtn } from "./ui.js";
 
 // k: kỹ năng, n: tên bài, crit: tiêu chí, how: hướng dẫn riêng cho AI
 const KIND = {
@@ -70,9 +70,9 @@ export const card = (kind, r) => h`<section class="score ${tone(r.score)}" aria-
   <div class="sc-top"><div class="big"><b>${r.score}</b><span>/100</span></div><div><h3>${KIND[kind].n}</h3><p>${r.comment}</p></div></div>
   ${r.criteria.length ? h`<div class="meters">${r.criteria.map(c => meter(c.name, c.score))}</div>` : ""}
   ${r.errors.length ? h`<h4>Lỗi cần sửa</h4><ul class="errs">${r.errors.map(e => h`<li>${e.wrong ? h`<del lang="en">${e.wrong}</del> → ` : ""}<b lang="en">${e.fix}</b>${e.why ? h`<small>${e.why}</small>` : ""}</li>`)}</ul>` : ""}
-  ${r.words.length ? h`<p class="chips">${r.words.map(w => h`<span class="chip ${w.ok ? "yes" : ""}">${w.ok ? "✓" : "–"} ${w.w}</span>`)}</p>` : ""}
+  ${r.words.length ? h`<p class="chips">${r.words.map(w => h`<span class="chip ${w.ok ? "yes" : ""}">${w.ok ? ic("check") : "–"} ${w.w}</span>`)}</p>` : ""}
   ${r.better ? h`<h4>Cách nói tự nhiên hơn</h4><div class="better">${sayBtn(r.better.slice(0, 600))}<p lang="en">${r.better}</p></div>` : ""}
-  ${r.next ? h`<p class="next">🎯 ${r.next}</p>` : ""}
+  ${r.next ? h`<p class="next">${ic("target")}<span>${r.next}</span></p>` : ""}
   ${LOCAL.has(kind) ? h`<p class="fine">Điểm số do máy đếm chính xác, nhận xét do AI viết.</p>` : ""}
 </section>`;
 

@@ -1,5 +1,5 @@
 // Từ vựng: học mới, ôn theo 5 bậc, luyện thêm, danh sách.
-import { h, set, $, on, shuffle, sayBtn, diffView, toast, words as count } from "../ui.js";
+import { ic, disc, head, back, h, set, $, on, shuffle, sayBtn, diffView, toast, words as count } from "../ui.js";
 import { PACKS, all, find, audio, locate } from "../words.js";
 import { D, S, saveSet, learn, review, dueWords, newQuota, isDue, mastered, hit, save } from "../store.js";
 import { speak } from "../speech.js";
@@ -45,7 +45,7 @@ const EX = {
   },
   3(box, x, done) {
     const k = pick(x.ex.map((_, i) => i)), [en, vi] = x.ex[k];
-    set(box, h`<p class="ask">Nghe và chép lại cả câu</p><div class="btns ctr"><button class="pri" data-p data-key="w">🔊 Nghe</button><button class="btn" data-ps data-key="q">🐢 Chậm</button></div>
+    set(box, h`<p class="ask">Nghe và chép lại cả câu</p><div class="btns ctr"><button class="pri" data-p data-key="w">${ic("sound")}Nghe</button><button class="btn" data-ps data-key="q">${ic("slow")}Chậm</button></div>
       <form><textarea rows="2" lang="en" spellcheck="false" autocomplete="off" aria-label="Câu bạn nghe được" placeholder="Gõ câu bạn nghe được..."></textarea><div class="btns"><button class="pri">Kiểm tra</button></div></form><div class="res"></div><div class="after"></div>`);
     on(box, "[data-p]", () => say(x, k + 1)); on(box, "[data-ps]", () => say(x, k + 1, true)); say(x, k + 1);
     const ta = $("textarea", box); ta.focus({ preventScroll: true });
@@ -54,7 +54,7 @@ const EX = {
   },
   4(box, x, done) {
     const s = pick(SITU);
-    set(box, h`<p class="ask">Đặt câu của bạn với</p><div class="qw"><h2 lang="en">${x.w}</h2>${sayBtn(x.w, { src: audio(x, 0), key: "w" })}</div><p class="use">${x.vi} · <span lang="en">${x.col}</span></p><p class="situ">💼 ${s}</p><div class="ab"></div><div class="gr"></div><div class="after"></div>`);
+    set(box, h`<p class="ask">Đặt câu của bạn với</p><div class="qw"><h2 lang="en">${x.w}</h2>${sayBtn(x.w, { src: audio(x, 0), key: "w" })}</div><p class="use">${x.vi} · <span lang="en">${x.col}</span></p><p class="situ">${s}</p><div class="ab"></div><div class="gr"></div><div class="after"></div>`);
     made(box, x, "sentence", { target: x.w, meaning: x.vi, situation: s }, 4, done);
   },
   5(box, x, done) {
@@ -127,7 +127,7 @@ function startPractice(el) {
 
 let F = { q: "", c: "", s: "" };
 function list(el) {
-  set(el, h`<div class="tools"><input type="search" placeholder="Tìm từ hoặc nghĩa" aria-label="Tìm từ" value="${F.q}"><select aria-label="Bộ từ"><option value="">Mọi bộ từ</option>${PACKS.map(p => h`<optgroup label="${p.name}">${Object.entries(p.cats).map(([k, v]) => h`<option value="${p.id}/${k}">${v}</option>`)}</optgroup>`)}<option value="mine/mine">Từ tôi lưu</option></select>
+  set(el, h`${back("vocab", "Từ vựng")}<h1>Danh sách từ</h1><div class="tools"><input type="search" placeholder="Tìm từ hoặc nghĩa" aria-label="Tìm từ" value="${F.q}"><select aria-label="Bộ từ"><option value="">Mọi bộ từ</option>${PACKS.map(p => h`<optgroup label="${p.name}">${Object.entries(p.cats).map(([k, v]) => h`<option value="${p.id}/${k}">${v}</option>`)}</optgroup>`)}<option value="mine/mine">Từ tôi lưu</option></select>
     <select aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="new">Chưa học</option><option value="l">Đang học</option><option value="due">Cần ôn</option><option value="m">Đã thuộc</option></select></div><p class="fine cnt"></p><div class="list"></div><i class="end"></i>`);
   const [sc, ss] = el.querySelectorAll("select"); sc.value = F.c; ss.value = F.s;
   // Vẽ từng 16 dòng khi cuộn tới, để điện thoại yếu không phải vẽ cả kho từ một lúc
@@ -147,10 +147,13 @@ function list(el) {
 
 function home(el) {
   const A = all(), learned = A.filter(x => D.p[x.w]), m = learned.filter(x => mastered(x.w)).length, due = dueWords().length, q = newQuota(), cnt = [1, 2, 3, 4, 5].map(l => learned.filter(x => !mastered(x.w) && D.p[x.w].l === l).length), max = Math.max(1, ...cnt);
-  set(el, h`<h1>Từ vựng</h1><div class="stats"><div><b>${learned.length - m}</b>đang học</div><div><b>${m}</b>đã thuộc</div><div><b>${due}</b>cần ôn</div><div><b>${A.length}</b>tổng số từ</div></div>
-    <div class="grid2"><a class="tile hot" href="#/vocab/review"><b>Ôn tập</b><span>${due ? `${due} từ đến hạn` : "Không có từ đến hạn"}</span></a><a class="tile" href="#/vocab/new"><b>Học từ mới</b><span>${q ? `Còn ${q} từ hôm nay` : due > 60 ? "Hãy ôn bớt từ cũ trước" : "Đã đủ từ hôm nay"}</span></a><a class="tile" href="#/vocab/practice"><b>Luyện thêm</b><span>10 từ còn yếu, không đổi lịch ôn</span></a><a class="tile" href="#/vocab/list"><b>Danh sách</b><span>Tìm và xem mọi từ</span></a></div>
-    <label class="line">Học từ mới từ bộ <select class="pk"><option value="">Lần lượt tất cả</option>${PACKS.map(p => h`<option value="${p.id}">${p.name} (${p.words.filter(x => D.p[x.w]).length}/${p.words.length})</option>`)}</select></label>
-    <section class="card"><h3>Các từ đang ở bậc nào</h3><div class="meters">${cnt.map((n, i) => h`<div class="meter" title="${n} từ ở bậc ${i + 1}"><span>${i + 1}. ${levelName(i + 1)}</span><i><b style="width:${n * 100 / max}%"></b></i><em>${n}</em></div>`)}</div><p class="fine">Mỗi lần ôn là một bài ở bậc kế tiếp. Từ được tính "đã thuộc" khi bạn đặt câu được và vẫn nhớ sau ít nhất 15 ngày.</p></section>`);
-  const s = $(".pk", el); s.value = S.pack; s.onchange = () => { S.pack = s.value; saveSet(); };
+  const lead = due ? `${due} từ đang chờ bạn ôn lại hôm nay.` : q ? `Không có từ đến hạn. Bạn còn ${q} từ mới cho hôm nay.` : "Bạn đã ôn và học đủ từ của hôm nay.";
+  const pack = (id, n, W) => { const a = W.filter(x => D.p[x.w]).length; return h`<button class="pack" type="button" data-pk="${id}" aria-pressed="${S.pack === id}"><b>${n}</b>${a}/${W.length} từ<span class="prog"><i style="width:${a * 100 / W.length}%"></i></span></button>`; };
+  set(el, h`${head("Từ vựng", lead, h`<div class="btns">${due ? h`<a class="pri" href="#/vocab/review">Ôn ${due} từ</a><a class="btn" href="#/vocab/new">Học từ mới</a>` : h`<a class="pri" href="#/vocab/new">Học từ mới</a>`}</div>`)}
+    <div class="stats"><div><b>${learned.length - m}</b>đang học</div><div><b>${m}</b>đã thuộc</div><div><b>${due}</b>cần ôn</div><div><b>${A.length}</b>tổng số từ</div></div>
+    <div class="split"><section><h2>Các từ đang ở bậc nào</h2><p class="use">Mỗi lần ôn là một bài ở bậc kế tiếp.</p><div class="meters" style="margin-top:20px">${cnt.map((n, i) => h`<div class="meter" title="${n} từ ở bậc ${i + 1}"><span>${i + 1}. ${levelName(i + 1)}</span><i><b style="width:${n * 100 / max}%"></b></i><em>${n}</em></div>`)}</div><p class="fine">Từ được tính "đã thuộc" khi bạn đặt câu được và vẫn nhớ sau ít nhất 15 ngày.</p></section>
+    <section><a class="go" href="#/vocab/practice">${disc("bolt")}<span><b>Luyện thêm</b>10 từ còn yếu, không đổi lịch ôn</span>${ic("right")}</a><a class="go" href="#/vocab/list">${disc("list")}<span><b>Danh sách từ</b>Tìm và xem mọi từ</span>${ic("right")}</a></section></div>
+    <h2>Học từ mới từ bộ nào?</h2><div class="packs">${pack("", "Lần lượt tất cả", A.filter(x => x.pack !== "mine"))}${PACKS.map(p => pack(p.id, p.name, p.words))}</div>`);
+  on(el, "[data-pk]", b => { S.pack = b.dataset.pk; saveSet(); el.querySelectorAll("[data-pk]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 }
 export default function (el, sub) { ({ new: startNew, review: startReview, practice: startPractice, list })[sub] ? ({ new: startNew, review: startReview, practice: startPractice, list })[sub](el) : home(el); }

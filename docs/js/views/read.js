@@ -1,5 +1,5 @@
 // Đọc: bài có sẵn, bài tự dán, bài do AI viết.
-import { h, set, $, on, tapText, spin, toast, needKey, sentences, words as count } from "../ui.js";
+import { ic, back, head, kindIc, h, set, $, on, tapText, spin, toast, needKey, sentences, words as count } from "../ui.js";
 import base from "../../data/reading.js";
 import { D, hit, save, day } from "../store.js";
 import { ask, hasKey } from "../ai.js";
@@ -16,8 +16,8 @@ const store = r => { D.reads.unshift({ id: "u" + Date.now().toString(36), d: day
 const all = () => [...D.reads, ...base];
 
 function home(el) {
-  const item = r => h`<a class="tile" href="#/read/${r.id}"><b lang="en">${r.t}</b><em>${r.k || "Bài của tôi"} · ${count(r.p.join(" "))} từ</em></a>`;
-  set(el, h`<h1>Đọc</h1><p class="lead2">Bấm vào từ để xem nghĩa, trả lời câu hỏi, đọc to rồi tóm tắt.</p>
+  const item = r => h`<a class="tile" href="#/read/${r.id}">${kindIc(r.k)}<b lang="en">${r.t}</b><em>${r.k || "Bài của tôi"} · ${count(r.p.join(" "))} từ</em></a>`;
+  set(el, h`${head("Đọc", "Bấm vào từ để xem nghĩa, trả lời câu hỏi, đọc to rồi tóm tắt.")}
     ${D.reads.length ? h`<h2>Bài của tôi</h2><div class="cards">${D.reads.map(item)}</div><h2>Bài có sẵn</h2>` : ""}<div class="cards">${base.map(item)}</div>
     <h2>Bài mới do AI viết</h2>${hasKey() ? h`<form class="line gen"><input name="t" placeholder="Chủ đề, ví dụ: xin nghỉ phép, lỗi server, Excel" aria-label="Chủ đề"><button class="pri">Viết bài</button></form><div class="st"></div>` : needKey("Viết bài mới")}
     <h2>Đọc văn bản của bạn</h2><form class="own"><input name="t" placeholder="Tiêu đề" aria-label="Tiêu đề"><textarea name="x" rows="4" lang="en" placeholder="Dán email, tài liệu hoặc bài báo tiếng Anh. Đừng dán nội dung mật của công ty." aria-label="Văn bản"></textarea><div class="btns"><button class="btn">Mở để đọc</button></div></form>`);
@@ -33,12 +33,12 @@ function home(el) {
 }
 function article(el, r) {
   const full = r.p.join("\n\n"), mine = D.reads.includes(r); let run = 0;
-  set(el, h`<a class="back" href="#/read">← Tất cả bài đọc</a><h1 lang="en">${r.t}</h1><div class="tabs" role="tablist">${[["read", "1. Đọc"], ["qs", "2. Câu hỏi"], ["loud", "3. Đọc to"], ["sum", "4. Tóm tắt"]].map(([k, n]) => h`<button role="tab" data-tab="${k}">${n}</button>`)}</div><div class="pane"></div>`);
+  set(el, h`${back("read", "Tất cả bài đọc")}<h1 lang="en">${r.t}</h1><div class="tabs" role="tablist">${[["read", "1. Đọc"], ["qs", "2. Câu hỏi"], ["loud", "3. Đọc to"], ["sum", "4. Tóm tắt"]].map(([k, n]) => h`<button role="tab" data-tab="${k}">${n}</button>`)}</div><div class="pane"></div>`);
   const stop = () => { run++; stopAll(); };
   const go = k => { stop(); el.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); const p = set($(".pane", el), h`<div></div>`).firstElementChild; T[k](p); };
   const T = {
     read(p) {
-      set(p, h`<div class="btns"><button class="btn" data-play>🔊 Nghe cả bài</button><button class="btn" data-stop>Dừng</button><button class="btn" data-ph>Tra cụm từ</button>${mine ? h`<button class="btn" data-del>Xóa bài</button>` : ""}</div>
+      set(p, h`<div class="btns"><button class="btn" data-play>${ic("sound")}Nghe cả bài</button><button class="btn" data-stop>Dừng</button><button class="btn" data-ph>Tra cụm từ</button>${mine ? h`<button class="btn" data-del>Xóa bài</button>` : ""}</div>
         <article class="text tap">${r.p.map(x => h`<p lang="en">${sentences(x).map(s => h`<span class="sen" data-ctx="${s}">${tapText(s, w => { const y = byForm(w); return y && D.p[y.w] ? "know" : ""; })}</span> `)}</p>`)}</article><p class="fine">Từ gạch chân là từ bạn đang học. Muốn tra cụm từ: bôi đen cụm đó rồi bấm "Tra cụm từ".</p>`);
       on(p, "[data-play]", async () => { const me = ++run; for (const s of p.querySelectorAll(".sen")) { if (me !== run || !p.isConnected) return; p.querySelectorAll(".sen.on").forEach(x => x.classList.remove("on")); s.classList.add("on"); await speak(s.textContent); } p.querySelectorAll(".sen.on").forEach(x => x.classList.remove("on")); });
       on(p, "[data-stop]", stop);
@@ -58,7 +58,7 @@ function article(el, r) {
     },
     loud(p) {
       const done = new Map();
-      set(p, h`<p class="hint">Đọc to từng đoạn. Đọc rõ âm cuối và ngắt ở dấu câu. Bấm lại nút micro khi đọc xong.</p>${r.p.map((x, i) => h`<div class="card loud"><p class="model" lang="en">${x}</p><div class="btns"><button class="btn" data-m="${i}">🔊 Nghe mẫu</button></div><div class="sb" data-i="${i}"></div></div>`)}<div class="btns"><button class="pri" data-end disabled>Nộp chấm</button></div><div class="gr"></div>`);
+      set(p, h`<p class="hint">Đọc to từng đoạn. Đọc rõ âm cuối và ngắt ở dấu câu. Bấm lại nút micro khi đọc xong.</p>${r.p.map((x, i) => h`<div class="card loud"><p class="model" lang="en">${x}</p><div class="btns"><button class="btn" data-m="${i}">${ic("sound")}Nghe mẫu</button></div><div class="sb" data-i="${i}"></div></div>`)}<div class="btns"><button class="pri" data-end disabled>Nộp chấm</button></div><div class="gr"></div>`);
       const end = $("[data-end]", p);
       on(p, "[data-m]", b => speak(r.p[+b.dataset.m]));
       p.querySelectorAll(".sb").forEach(b => sayBox(b, r.p[+b.dataset.i], x => { done.set(+b.dataset.i, x); end.disabled = false; end.textContent = `Nộp chấm (${done.size}/${r.p.length} đoạn)`; }, { long: true }));

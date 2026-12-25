@@ -1,5 +1,5 @@
 // Video YouTube và hội thoại tự soạn.
-import { h, set, $, on, toast, spin } from "../ui.js";
+import { ic, back, head, kindIc, h, set, $, on, toast, spin } from "../ui.js";
 import videos from "../../data/videos.js";
 import dialogues from "../../data/dialogues.js";
 import { D, S, save } from "../store.js";
@@ -13,11 +13,11 @@ const every = () => [...D.videos.map(v => ({ s: 0, by: "", c: "Tôi thêm", ...v
 let cat = "";
 function home(el) {
   const V = every().filter(v => !D.hidden.includes(v.id)), cats = [...new Set(V.map(v => v.c))]; if (!cats.includes(cat)) cat = "";
-  set(el, h`<h1>Nghe & nói theo</h1><p class="lead2">Mỗi bài có 5 bước: nghe, chép chính tả, xem lời, nói theo từng câu, tóm tắt.</p>
-    <h2>Hội thoại công sở</h2><p class="use">Có sẵn lời và bản dịch, luyện được ngay.</p><div class="cards">${dialogues.map(d => h`<a class="tile" href="#/video/d-${d.id}"><b lang="en">${d.t}</b><span>${d.vi}</span><em>${d.c} · ${d.lines.length} câu</em></a>`)}</div>
+  set(el, h`${head("Nghe & nói theo", "Mỗi bài có 5 bước: nghe, chép chính tả, xem lời, nói theo từng câu, tóm tắt.")}
+    <h2>Hội thoại công sở</h2><p class="use">Có sẵn lời và bản dịch, luyện được ngay.</p><div class="cards">${dialogues.map(d => h`<a class="tile" href="#/video/d-${d.id}">${kindIc(d.c)}<b lang="en">${d.t}</b><span>${d.vi}</span><em>${d.c} · ${d.lines.length} câu</em></a>`)}</div>
     <h2>Video YouTube ngắn</h2><p class="use">Lần đầu mở mỗi video, bạn dán lời thoại một lần để luyện từng câu.</p>
     <div class="chips pickc"><button class="chip ${cat ? "" : "on"}" data-c="">Tất cả</button>${cats.map(c => h`<button class="chip ${cat === c ? "on" : ""}" data-c="${c}">${c}</button>`)}</div>
-    <div class="cards">${V.filter(v => !cat || v.c === cat).map(v => h`<a class="tile vid" href="#/video/${v.id}"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><b lang="en">${v.t}</b><em>${v.by}${v.s ? ` · ${mmss(v.s)}` : ""}${D.scripts[v.id] ? " · ✓ có lời" : ""}</em></a>`)}</div>
+    <div class="cards">${V.filter(v => !cat || v.c === cat).map(v => h`<a class="tile vid" href="#/video/${v.id}"><span class="th"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180">${v.s ? h`<i>${mmss(v.s)}</i>` : ""}</span><b lang="en">${v.t}</b><em>${v.by}${D.scripts[v.id] ? " · Đã có lời" : ""}</em></a>`)}</div>
     <form class="line add"><input name="u" placeholder="Dán link YouTube để thêm video" aria-label="Link YouTube"><button class="btn">Thêm video</button></form>
     ${D.hidden.length ? h`<button class="btn" data-un>Hiện lại ${D.hidden.length} video đã ẩn</button>` : ""}`);
   on(el, "[data-c]", b => { cat = b.dataset.c; const y = scrollY; home(el); scrollTo(0, y); });
@@ -29,7 +29,7 @@ function home(el) {
 }
 function dialogue(el, d) {
   let run = 0; const names = [...new Set(d.lines.map(l => l[0]))], line = (i, o = {}) => speak(d.lines[i][1], { ...o, alt: names.indexOf(d.lines[i][0]) % 2 === 1 });
-  set(el, h`<a class="back" href="#/video">← Tất cả bài</a><h1 lang="en">${d.t}</h1><p class="lead2">${d.vi}</p><div class="pr"></div>`);
+  set(el, h`${back("video", "Tất cả bài")}<h1 lang="en">${d.t}</h1><p class="lead2">${d.vi}</p><div class="pr"></div>`);
   practice($(".pr", el), {
     id: d.id, title: d.t, qs: d.qs, segs: d.lines.map(([who, en, vi]) => ({ who, en, vi })),
     play(i, o) { run++; return line(i, o); }, stop() { run++; stopAll(); },
@@ -46,7 +46,7 @@ async function aiSplit(lines, dur) {
 }
 function video(el, id) {
   const v = every().find(x => x.id === id) || { id, t: "Video", by: "", c: "" };
-  set(el, h`<a class="back" href="#/video">← Tất cả bài</a><div class="vwrap"><div class="yt"></div></div><h1 class="vt" lang="en">${v.t}</h1><p class="lead2 by">${v.by ? `Kênh: ${v.by}` : ""}</p><div class="yerr"></div><div class="pr"></div>
+  set(el, h`${back("video", "Tất cả bài")}<div class="vwrap"><div class="yt"></div></div><h1 class="vt" lang="en">${v.t}</h1><p class="lead2 by">${v.by ? `Kênh: ${v.by}` : ""}</p><div class="yerr"></div><div class="pr"></div>
     <div class="btns foot2"><button class="btn" data-scr>${D.scripts[id] ? "Dán lại lời thoại" : "Dán lời thoại"}</button><button class="btn" data-hide>${D.videos.some(x => x.id === id) ? "Xóa video này" : "Ẩn video này"}</button><a class="btn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Mở trên YouTube</a></div>`);
   const yt = new YT($(".yt", el), id), pr = $(".pr", el);
   yt.ready.then(() => setTimeout(() => {

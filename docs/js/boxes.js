@@ -1,5 +1,5 @@
 // Hai ô nhập dùng chung: nói theo câu mẫu (sayBox) và trả lời bằng nói hoặc viết (answerBox).
-import { h, set, $, on, diffView, toast } from "./ui.js";
+import { h, ic, set, $, on, diffView, toast } from "./ui.js";
 import { listen, canListen, canRecord, wpm } from "./speech.js";
 import { diff } from "./diff.js";
 
@@ -7,7 +7,7 @@ import { diff } from "./diff.js";
 export function sayBox(el, text, onResult, { long = false } = {}) {
   let L = null, url = "";
   if (!canListen && !canRecord) { set(el, h`<div class="note">Trình duyệt này không dùng được micro. Hãy mở bằng Chrome hoặc Edge.</div>`); return; }
-  set(el, h`<div class="say"><button class="mic" type="button" data-key="r"><span>🎤</span> <b>Bấm rồi nói</b></button><p class="heard" lang="en" aria-live="polite"></p><div class="res"></div></div>`);
+  set(el, h`<div class="say"><button class="mic" type="button" data-key="r">${ic("mic")} <b>Bấm rồi nói</b></button><p class="heard" lang="en" aria-live="polite"></p><div class="res"></div></div>`);
   const btn = $(".mic", el), lab = $("b", btn), heard = $(".heard", el), res = $(".res", el);
   btn.onclick = async () => {
     if (L) { L.stop(); lab.textContent = "Đang xử lý..."; return; }
@@ -17,7 +17,7 @@ export function sayBox(el, text, onResult, { long = false } = {}) {
     const r = await L.done; L = null; btn.classList.remove("rec"); lab.textContent = "Nói lại"; url = r.url;
     if (!el.isConnected) return;
     if (r.error) { toast(r.error); return; }
-    const mine = r.url ? h`<button class="btn" type="button" data-mine>▶ Nghe giọng tôi</button>` : "";
+    const mine = r.url ? h`<button class="btn" type="button" data-mine>${ic("play")}Nghe giọng tôi</button>` : "";
     if (canListen) {
       if (!r.text) { set(res, h`<div class="note">Chưa nghe rõ. Bấm nút và nói lại nhé. ${mine}</div>`); wire(); return; }
       heard.textContent = ""; const d = diff(text, r.text);
@@ -35,7 +35,7 @@ export function sayBox(el, text, onResult, { long = false } = {}) {
 export function answerBox(el, { ph = "Viết bằng tiếng Anh...", send = "Nộp để chấm", rows = 3, onSend, long = true }) {
   let L = null, meta = { spoken: false };
   set(el, h`<div class="ans"><textarea rows="${rows}" lang="en" placeholder="${ph}" spellcheck="false" autocapitalize="sentences"></textarea>
-    <div class="btns">${canListen ? h`<button class="mic sm" type="button"><span>🎤</span> <b>Nói</b></button>` : ""}<button class="pri" type="button" data-send>${send}</button></div></div>`);
+    <div class="btns">${canListen ? h`<button class="mic sm" type="button">${ic("mic")} <b>Nói</b></button>` : ""}<button class="pri" type="button" data-send>${send}</button></div></div>`);
   const ta = $("textarea", el), mic = $(".mic", el), go = $("[data-send]", el);
   if (mic) mic.onclick = async () => {
     const lab = $("b", mic); if (L) { L.stop(); return; }
