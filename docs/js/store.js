@@ -37,7 +37,7 @@ export function save() {
   dispatchEvent(new CustomEvent("le-change"));
 }
 
-export const S = Object.assign({ model: "deepseek-flash", voice: "", rate: 1, theme: "", perDay: 10, pack: "" }, read(SET, {}));
+export const S = Object.assign({ model: "deepseek-flash", voice: "", rate: 1, theme: "", perDay: 10, pack: "", lv: "" }, read(SET, {}));
 export const saveSet = () => write(SET, JSON.stringify(S));
 export const getKey = () => { try { return localStorage.getItem(AK) || ""; } catch { return ""; } };
 export const setKey = k => { try { k ? localStorage.setItem(AK, k) : localStorage.removeItem(AK); } catch {} };

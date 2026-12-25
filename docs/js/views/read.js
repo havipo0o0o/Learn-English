@@ -9,6 +9,7 @@ import { sayBox, answerBox } from "../boxes.js";
 import { gradeInto } from "../grade.js";
 import { byForm } from "../words.js";
 import { lookup } from "../lookup.js";
+import { okLv, tag, levelBar, wireLevel, none, cur, FOR_AI } from "../level.js";
 
 const okQs = a => (Array.isArray(a) ? a : []).filter(q => typeof q?.q === "string" && Array.isArray(q.o) && q.o.length === 3 && q.o.every(x => typeof x === "string") && [0, 1, 2].includes(q.a)).map(q => [q.q, q.o, q.a, String(q.why || "")]);
 const QFMT = `"qs":[{"q":"question","o":["option","option","option"],"a":0,"why":"short Vietnamese explanation"}]`;
@@ -16,24 +17,25 @@ const store = r => { D.reads.unshift({ id: "u" + Date.now().toString(36), d: day
 const all = () => [...D.reads, ...base];
 
 function home(el) {
-  const item = r => h`<a class="tile" href="#/read/${r.id}">${kindIc(r.k)}<b lang="en">${r.t}</b><em>${r.k || "Bài của tôi"} · ${count(r.p.join(" "))} từ</em></a>`;
-  set(el, h`${head("Đọc", "Bấm vào từ để xem nghĩa, trả lời câu hỏi, đọc to rồi tóm tắt.")}
-    ${D.reads.length ? h`<h2>Bài của tôi</h2><div class="cards">${D.reads.map(item)}</div><h2>Bài có sẵn</h2>` : ""}<div class="cards">${base.map(item)}</div>
-    <h2>Bài mới do AI viết</h2>${hasKey() ? h`<form class="line gen"><input name="t" placeholder="Chủ đề, ví dụ: xin nghỉ phép, lỗi server, Excel" aria-label="Chủ đề"><button class="pri">Viết bài</button></form><div class="st"></div>` : needKey("Viết bài mới")}
+  const item = r => h`<a class="tile" href="#/read/${r.id}">${kindIc(r.k)}<b lang="en">${r.t}</b><em>${tag(r.lv)} ${r.k || "Bài của tôi"} · ${count(r.p.join(" "))} từ</em></a>`;
+  set(el, h`${head("Đọc", "Bấm vào từ để xem nghĩa, trả lời câu hỏi, đọc to rồi tóm tắt.")}${levelBar(base)}
+    ${D.reads.length ? h`<h2>Bài của tôi</h2><div class="cards">${D.reads.map(item)}</div><h2>Bài có sẵn</h2>` : ""}${base.some(okLv) ? "" : none}<div class="cards">${base.filter(okLv).map(item)}</div>
+    <h2>Bài mới do AI viết</h2><p class="use">AI viết ở trình độ ${cur() || "B1"}. Đổi trình độ ở đầu trang.</p>${hasKey() ? h`<form class="line gen"><input name="t" placeholder="Chủ đề, ví dụ: xin nghỉ phép, lỗi server, Excel" aria-label="Chủ đề"><button class="pri">Viết bài</button></form><div class="st"></div>` : needKey("Viết bài mới")}
     <h2>Đọc văn bản của bạn</h2><form class="own"><input name="t" placeholder="Tiêu đề" aria-label="Tiêu đề"><textarea name="x" rows="4" lang="en" placeholder="Dán email, tài liệu hoặc bài báo tiếng Anh. Đừng dán nội dung mật của công ty." aria-label="Văn bản"></textarea><div class="btns"><button class="btn">Mở để đọc</button></div></form>`);
   $(".own", el).onsubmit = e => { e.preventDefault(); const x = e.target.x.value.trim(); if (count(x) < 5) { toast("Dán một đoạn văn bản tiếng Anh trước nhé."); return; } store({ t: e.target.t.value.trim() || x.split(/\s+/).slice(0, 6).join(" ") + "...", k: "Bài tôi dán", p: x.slice(0, 12000).split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean), qs: [] }); };
+  wireLevel(el, home);
   const g = $(".gen", el); if (g) g.onsubmit = async e => {
-    e.preventDefault(); const topic = g.t.value.trim() || "a normal day in a software company", st = $(".st", el), b = $("button", g); b.disabled = true; set(st, spin("AI đang viết bài, khoảng 10–20 giây..."));
+    e.preventDefault(); const topic = g.t.value.trim() || "a normal day in a software company", st = $(".st", el), b = $("button", g), lv = cur() || "B1"; b.disabled = true; set(st, spin("AI đang viết bài, khoảng 10–20 giây..."));
     try {
-      const r = await ask([{ role: "system", content: `Write an original reading text for Vietnamese learners at CEFR B1 who work in a software company. 180-220 words, 4 paragraphs, a realistic format (email, report, article, chat or guide), useful work phrases, short clear sentences. Then write 3 multiple-choice questions with exactly 3 options; vary the position of the right answer. Reply with json: {"title":"...","kind":"format name in Vietnamese","p":["paragraph 1","paragraph 2"],${QFMT}}` }, { role: "user", content: "Topic: " + topic.slice(0, 200) }],
-        o => { const p = Array.isArray(o.p) ? o.p.filter(x => typeof x === "string" && x.trim()) : [], qs = okQs(o.qs); return typeof o.title === "string" && p.length && qs.length ? { t: o.title.slice(0, 120), k: "AI · " + String(o.kind || "Bài đọc").slice(0, 40), p, qs } : null; }, { max: 1800, temperature: .9 });
+      const r = await ask([{ role: "system", content: `Write an original reading text for Vietnamese learners who work in a software company. Level: ${FOR_AI[lv]}. ${lv === "A2" ? "130-160" : lv === "C1" ? "240-290" : "180-220"} words, 4 paragraphs, a realistic format (email, report, article, chat or guide), useful work phrases. Then write 3 multiple-choice questions with exactly 3 options; vary the position of the right answer. Reply with json: {"title":"...","kind":"format name in Vietnamese","p":["paragraph 1","paragraph 2"],${QFMT}}` }, { role: "user", content: "Topic: " + topic.slice(0, 200) }],
+        o => { const p = Array.isArray(o.p) ? o.p.filter(x => typeof x === "string" && x.trim()) : [], qs = okQs(o.qs); return typeof o.title === "string" && p.length && qs.length ? { t: o.title.slice(0, 120), lv, k: "AI · " + String(o.kind || "Bài đọc").slice(0, 40), p, qs } : null; }, { max: 1800, temperature: .9 });
       if (el.isConnected) store(r);
     } catch (x) { set(st, h`<div class="note bad">${x.message}</div>`); b.disabled = false; }
   };
 }
 function article(el, r) {
   const full = r.p.join("\n\n"), mine = D.reads.includes(r); let run = 0;
-  set(el, h`${back("read", "Tất cả bài đọc")}<h1 lang="en">${r.t}</h1><div class="tabs" role="tablist">${[["read", "1. Đọc"], ["qs", "2. Câu hỏi"], ["loud", "3. Đọc to"], ["sum", "4. Tóm tắt"]].map(([k, n]) => h`<button role="tab" data-tab="${k}">${n}</button>`)}</div><div class="pane"></div>`);
+  set(el, h`${back("read", "Tất cả bài đọc")}<h1 lang="en">${r.t}</h1>${r.lv ? h`<p class="lead2">${tag(r.lv)} ${r.k || ""}</p>` : ""}<div class="tabs" role="tablist">${[["read", "1. Đọc"], ["qs", "2. Câu hỏi"], ["loud", "3. Đọc to"], ["sum", "4. Tóm tắt"]].map(([k, n]) => h`<button role="tab" data-tab="${k}">${n}</button>`)}</div><div class="pane"></div>`);
   const stop = () => { run++; stopAll(); };
   const go = k => { stop(); el.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); const p = set($(".pane", el), h`<div></div>`).firstElementChild; T[k](p); };
   const T = {

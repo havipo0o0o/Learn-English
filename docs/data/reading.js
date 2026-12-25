@@ -1,6 +1,6 @@
-// 12 bài đọc B1 tự soạn. p: các đoạn, qs: [câu hỏi, [lựa chọn], vị trí đáp án đúng, giải thích].
+// Bài đọc tự soạn. lv: trình độ CEFR. p: các đoạn, qs: [câu hỏi, [lựa chọn], vị trí đáp án đúng, giải thích].
 export default [
-{ id: "welcome", t: "Welcome to the team", k: "Email", p: [
+{ id: "welcome", lv: "A2", t: "Welcome to the team", k: "Email", p: [
 "Hi Minh, welcome aboard! We are very happy to have you on the team. Your first day is next Monday, and we would like to make it as easy as possible.",
 "Please arrive at the front desk at 9 a.m. and ask for Sarah. She will give you a badge and show you around the office. After that, the IT team will help you set up your laptop and your email account.",
 "In the first week, you don't need to write any code. Your main goal is to get to know the team and read the project documents. Tom will be your mentor, so feel free to ask him anything, even small questions.",
@@ -8,7 +8,7 @@ export default [
 qs: [["What should Minh do first on Monday?",["Set up a laptop","Go to the front desk and ask for Sarah","Have lunch with the team"],1,"Đoạn 2: Please arrive at the front desk at 9 a.m. and ask for Sarah."],
 ["What is Minh's goal in the first week?",["Meet people and read documents","Write new code","Fix old bugs"],0,"Đoạn 3: get to know the team and read the project documents."],
 ["Who is Tom?",["The IT manager","The receptionist","Minh's mentor"],2,"Tom will be your mentor."]] },
-{ id: "bugreport", t: "Bug report: search page crashes", k: "Bug report", p: [
+{ id: "bugreport", lv: "B1", t: "Bug report: search page crashes", k: "Bug report", p: [
 "Summary: The search page crashes when the user types more than 100 characters. The problem was found in version 3.2 during regression testing. It did not happen in version 3.1.",
 "Steps to reproduce: First, open the app and log in. Then go to the search page. Next, copy a long text and paste it into the search box. Finally, press Enter.",
 "Expected result: The app should show a message such as \"Your search is too long.\" Actual result: The app freezes for about five seconds and then closes. The user loses everything that was typed before.",
@@ -16,7 +16,7 @@ qs: [["What should Minh do first on Monday?",["Set up a laptop","Go to the front
 qs: [["When does the page crash?",["When the text is longer than 100 characters","When the user logs in","When there are no results"],0,"Đoạn 1: types more than 100 characters."],
 ["Why do we think it is a regression?",["Customers complained","It worked in version 3.1","The log file is missing"],1,"Lỗi hồi quy: bản 3.1 không bị, bản 3.2 mới bị."],
 ["What is the workaround?",["Install version 3.1","Restart the phone","Use fewer words"],2,"Đoạn 4: users can search with fewer words."]] },
-{ id: "minutes", t: "Meeting minutes: website project", k: "Biên bản họp", p: [
+{ id: "minutes", lv: "B1", t: "Meeting minutes: website project", k: "Biên bản họp", p: [
 "Date: Tuesday, 10 March. Attendees: Linh, Tom, Hoa and Peter. Absent: Anna, who is on a business trip this week.",
 "The team reviewed the progress of the new website. The home page and the product page are finished. The payment page is behind schedule because the bank has not sent the test account yet. Peter will call the bank again tomorrow.",
 "Hoa explained that the site is slow on older phones. The team discussed two options: make the images smaller or load them later. Everyone agreed to try smaller images first because it is quicker and has less risk.",
@@ -24,7 +24,7 @@ qs: [["When does the page crash?",["When the text is longer than 100 characters"
 qs: [["Why is the payment page late?",["The images are too big","The bank hasn't sent a test account","Anna is away"],1,"Đoạn 2: the bank has not sent the test account yet."],
 ["Why did they choose smaller images?",["It is quicker and safer","The client asked for it","It looks better"],0,"it is quicker and has less risk."],
 ["Who will prepare the demo?",["Peter","Hoa","Tom"],2,"Tom will prepare a demo for the client."]] },
-{ id: "release", t: "What's new in version 5.0", k: "Release note", p: [
+{ id: "release", lv: "B1", t: "What's new in version 5.0", k: "Release note", p: [
 "We are excited to announce version 5.0 of our time tracking app. This update focuses on speed and on the features you asked for most.",
 "New features: You can now export your timesheet to Excel with one click. You can also set a reminder, so you will never forget to fill in your hours. Managers can approve several requests at the same time.",
 "Improvements: The app now starts twice as fast as before. The calendar is easier to read, and you can switch to dark mode in the settings. We have also fixed more than thirty bugs, including the problem with public holidays.",
@@ -32,7 +32,7 @@ qs: [["Why is the payment page late?",["The images are too big","The bank hasn't
 qs: [["What can managers do now?",["Approve several requests together","Delete timesheets","Change public holidays"],0,"Managers can approve several requests at the same time."],
 ["What is true about the speed?",["It is the same","The app starts twice as fast","It is slower on Windows"],1,"The app now starts twice as fast as before."],
 ["What happens to version 4.9 after June?",["It stops working","It becomes free","It gets no more updates"],2,"it will not receive new updates after June."]] },
-{ id: "pivot", t: "How to make your first pivot table", k: "Hướng dẫn Excel", p: [
+{ id: "pivot", lv: "A2", t: "How to make your first pivot table", k: "Hướng dẫn Excel", p: [
 "Imagine you have a spreadsheet with thousands of rows. Each row is one order, with a date, a product and a price. Your manager asks: \"Which product sold best last month?\" You could count by hand, but a pivot table is much faster.",
 "Before you start, check your data. Every column needs a heading, and there should be no empty rows. Remove any duplicates, because they will make your totals wrong.",
 "Next, click any cell in your data and choose Insert, then PivotTable. Excel will open a new worksheet. On the right, you will see a list of your columns. Drag \"Product\" to Rows and \"Price\" to Values. Excel adds up the numbers for you.",
@@ -40,7 +40,7 @@ qs: [["What can managers do now?",["Approve several requests together","Delete t
 qs: [["Why should you remove duplicates?",["They make the totals wrong","They slow down Excel","They hide the headings"],0,"they will make your totals wrong."],
 ["Where do you drag \"Price\"?",["To Rows","To Values","To Filters"],1,"Drag Product to Rows and Price to Values."],
 ["What must you do when the data changes?",["Create a new file","Nothing","Refresh the pivot table"],2,"choose Refresh vì bảng không tự cập nhật."]] },
-{ id: "remote", t: "Our new work-from-home policy", k: "Thông báo", p: [
+{ id: "remote", lv: "B1", t: "Our new work-from-home policy", k: "Thông báo", p: [
 "Dear all, starting from 1 April, employees can work from home up to two days a week. We tried this with three teams last year, and the results were very positive.",
 "Please choose your days together with your manager. Tuesday is an office day for everyone because we have most of our meetings on that day. If you need to change your days, let your team know at least one day in advance.",
 "When you work from home, please be available on Teams from 9 a.m. to 4 p.m. You can start earlier or finish later if you like. Remember to use the company laptop, not your own computer, to keep our data safe.",
@@ -48,7 +48,7 @@ qs: [["Why should you remove duplicates?",["They make the totals wrong","They sl
 qs: [["Which day must everyone be at the office?",["Monday","Tuesday","Friday"],1,"Tuesday is an office day for everyone."],
 ["Why must people use the company laptop?",["To keep data safe","It is faster","It is free"],0,"to keep our data safe."],
 ["Who can't work from home yet?",["Managers","People in HR","New employees in their first two months"],2,"New employees should work at the office for the first two months."]] },
-{ id: "email", t: "Five tips for better work emails", k: "Bài viết", p: [
+{ id: "email", lv: "B1", t: "Five tips for better work emails", k: "Bài viết", p: [
 "Most people at work receive too many emails. If yours is long or unclear, nobody will read it carefully. Here are five simple tips that will help you get a quick answer.",
 "First, write a clear subject line. \"Question\" is not helpful, but \"Question about Friday's demo\" is. Second, put the most important point at the beginning. Don't make people read three paragraphs to find out what you want.",
 "Third, keep it short. If you have several points, use a list. Fourth, say exactly what you need and when you need it. \"Please send me the file by Thursday noon\" is much better than \"Please send it soon.\"",
@@ -56,7 +56,7 @@ qs: [["Which day must everyone be at the office?",["Monday","Tuesday","Friday"],
 qs: [["What is a good subject line?",["Question","Hello","Question about Friday's demo"],2,"Tiêu đề phải rõ nội dung."],
 ["Where should the main point go?",["At the beginning","At the end","In the attachment"],0,"put the most important point at the beginning."],
 ["What should you do when you are angry?",["Reply at once","Wait an hour","Copy your manager"],1,"If you are angry, wait an hour."]] },
-{ id: "incident", t: "What happened last Thursday", k: "Báo cáo sự cố", p: [
+{ id: "incident", lv: "B1", t: "What happened last Thursday", k: "Báo cáo sự cố", p: [
 "Last Thursday, our online shop was down for 45 minutes. Customers could open the home page, but they could not pay. We are sorry for the trouble this caused.",
 "The problem started at 10:15, just after we deployed a new version. A developer had changed a setting on the test server but forgot to change it on the live server. As a result, the payment service could not connect to the database.",
 "Our monitoring system sent an alert at 10:20. At first, the team thought it was a network issue, so they lost some time. At 10:50, they found the root cause, and they went back to the old version. The shop was working again at 11:00.",
@@ -64,7 +64,7 @@ qs: [["What is a good subject line?",["Question","Hello","Question about Friday'
 qs: [["What couldn't customers do?",["Open the home page","Pay for their orders","Contact support"],1,"they could not pay."],
 ["What was the root cause?",["A wrong setting on the live server","A network issue","Too many customers"],0,"forgot to change it on the live server."],
 ["What will change in the future?",["They will hire more people","They will stop releasing","Releases will happen before 7 a.m."],2,"all releases will happen before 7 a.m."]] },
-{ id: "slides", t: "Why your slides are too full", k: "Bài viết", p: [
+{ id: "slides", lv: "B1", t: "Why your slides are too full", k: "Bài viết", p: [
 "Have you ever sat in a presentation and tried to read a slide while the speaker was talking? It is almost impossible. Our brain cannot read and listen to different things at the same time.",
 "Many people put everything on their slides because they are afraid of forgetting something. But slides are for the audience, not for the speaker. If you need notes, use the speaker notes. Only you can see them.",
 "A good rule is one idea per slide. Use a short title that says your message, for example \"Sales doubled in May,\" not just \"Sales.\" Then add one chart or one picture that proves it. Three or four bullet points are enough.",
@@ -72,7 +72,7 @@ qs: [["What couldn't customers do?",["Open the home page","Pay for their orders"
 qs: [["Why are full slides a problem?",["They take too long to print","People can't read and listen at the same time","They cost more"],1,"Our brain cannot read and listen to different things at the same time."],
 ["Which title is better?",["Sales","Slide 4","Sales doubled in May"],2,"Tiêu đề nên nói luôn thông điệp."],
 ["What should you ask a colleague?",["What do you remember?","Do you like the colors?","Was it long?"],0,"ask one question: What do you remember?"]] },
-{ id: "feedback", t: "How to give feedback without hurting people", k: "Bài viết", p: [
+{ id: "feedback", lv: "B1", t: "How to give feedback without hurting people", k: "Bài viết", p: [
 "Giving feedback is difficult, especially in a foreign language. If you are too direct, people may feel hurt. If you are too polite, they may not understand that something needs to change.",
 "Start with something true and positive. Then describe the problem, not the person. Say \"The report was two days late,\" not \"You are always late.\" The first sentence is a fact. The second one is an attack.",
 "After that, explain the effect: \"Because of that, we couldn't finish the budget.\" Then ask for the other person's view. Maybe there was a good reason that you don't know about.",
@@ -80,7 +80,7 @@ qs: [["Why are full slides a problem?",["They take too long to print","People ca
 qs: [["Which sentence is good feedback?",["You are always late.","The report was two days late.","You never listen."],1,"Nói về sự việc, không công kích con người."],
 ["Why should you ask for the other person's view?",["There may be a good reason","To save time","Because it is a rule"],0,"Maybe there was a good reason that you don't know about."],
 ["What is the last step?",["Give an order","Write a report","Agree on the next step together"],2,"Finally, agree on the next step together."]] },
-{ id: "ticket", t: "A support ticket conversation", k: "Ticket", p: [
+{ id: "ticket", lv: "A2", t: "A support ticket conversation", k: "Ticket", p: [
 "Customer: Hello, I can't open the report I downloaded yesterday. When I click the file, Excel shows a message that the file is damaged. I need it for a meeting this afternoon, so this is quite urgent.",
 "Support: Hi Mr. Lee, thank you for contacting us, and sorry for the inconvenience. Could you tell me how big the file is? Sometimes the download stops too early, and then the file cannot be opened.",
 "Customer: It says 12 KB. That does look very small. My reports are usually about 2 MB.",
@@ -88,7 +88,7 @@ qs: [["Which sentence is good feedback?",["You are always late.","The report was
 qs: [["Why is it urgent?",["The customer needs the report this afternoon","The computer is broken","The report is wrong"],0,"I need it for a meeting this afternoon."],
 ["What was the real problem?",["Excel is too old","The download was not complete","The email was lost"],1,"Your download was not complete."],
 ["When will the ticket be closed?",["Immediately","After the meeting","When the customer confirms it works"],2,"I will keep this ticket open until you confirm."]] },
-{ id: "career", t: "From tester to developer", k: "Câu chuyện", p: [
+{ id: "career", lv: "B1", t: "From tester to developer", k: "Câu chuyện", p: [
 "Three years ago, Hanh was a software tester. She was good at finding bugs, but she also wanted to know why they happened. Every time a developer fixed something, she asked them to show her the code.",
 "At first, it was hard. She studied for one hour every evening after work, and she often wanted to give up. Then she wrote a small script that tested the login page automatically. It saved her team five hours a week, and people started to notice.",
 "Her manager gave her small coding tasks, and a senior developer became her mentor. She made mistakes, of course. Once she deleted a whole test database. Luckily, there was a backup.",
@@ -96,4 +96,52 @@ qs: [["Why is it urgent?",["The customer needs the report this afternoon","The c
 qs: [["What did Hanh want to understand?",["Why bugs happened","How to sell software","How to manage people"],0,"she also wanted to know why they happened."],
 ["Why did people notice her?",["She worked late","She wrote a script that saved time","She deleted a database"],1,"It saved her team five hours a week."],
 ["What is her advice?",["Study full-time","Wait until you are ready","Start small and ask for help early"],2,"Start with a small problem... and ask for help early."]] },
+{ id: "myday", lv: "A2", t: "A normal day at my office", k: "Câu chuyện", p: [
+"My name is Lan and I work for a small software company. I start work at half past eight. First, I make a cup of coffee and read my emails. I usually have about ten new emails in the morning.",
+"At nine o'clock, my team has a short meeting. We stand near the window and talk about our work. Each person speaks for one minute. After the meeting, I test the new app on my phone and my computer. When I find a problem, I write a ticket.",
+"At twelve, I have lunch with my friend Mai. We often eat noodles near the office. In the afternoon, I work with Ben. He fixes the problems and I check them again. Sometimes we need two or three tries!",
+"I finish work at half past five. Before I go home, I write a list for the next day. It takes only five minutes, but it helps me a lot. In the morning, I know what to do first."],
+qs: [["What does Lan do first at work?",["She makes coffee and reads emails", "She tests the app", "She writes a ticket"],0,"Đoạn 1: First, I make a cup of coffee and read my emails."],
+["What does Ben do?",["He cooks lunch", "He fixes the problems", "He writes the emails"],1,"Đoạn 3: He fixes the problems and I check them again."],
+["Why does Lan write a list?",["Her boss asks for it", "She wants to leave early", "It helps her know what to do first"],2,"Đoạn 4: In the morning, I know what to do first."]] },
+{ id: "meetings", lv: "B2", t: "Do we really need this meeting?", k: "Bài viết", p: [
+"Most office workers complain about meetings, yet few of them ever turn one down. We accept the invitation because it feels rude not to, and then spend an hour half listening while we answer emails. If this sounds familiar, you are certainly not alone.",
+"The real cost is not only the meeting itself. A developer who is interrupted at eleven may need twenty minutes to get back into a difficult problem, so a \"quick\" half-hour call can easily destroy a whole morning. Multiply that by eight people and the price becomes hard to justify.",
+"Some teams have found a simple way out. Before booking a room, they ask one question: do we need to decide something together, or are we just sharing information? If it is the latter, a short written update usually does the job better, since people can read it when it suits them and refer back to it later.",
+"This does not mean that all meetings are a waste of time. Sensitive topics, creative work and disagreements are almost always handled better face to face. The point is to treat a meeting as something you choose, rather than something that simply happens to you."],
+qs: [["According to the text, why do people accept meetings?",["They enjoy them", "Refusing feels impolite", "Their boss checks the list"],1,"Đoạn 1: because it feels rude not to."],
+["When is a written update better?",["When people only need information", "When the topic is sensitive", "When people disagree"],0,"Đoạn 3: the latter = just sharing information."],
+["What is the writer's main message?",["Cancel all meetings", "Hold shorter meetings in the morning", "Choose meetings carefully"],2,"Đoạn 4: treat a meeting as something you choose."]] },
+{ id: "rewrite", lv: "B2", t: "Rewrite it or repair it?", k: "Bài viết", p: [
+"Sooner or later, every software team faces the same temptation. The old system is slow, nobody fully understands it, and the person who wrote it left years ago. Surely it would be quicker to throw it away and start again?",
+"In practice, it rarely is. Old code may look ugly, but much of that ugliness exists for a reason. A strange line in the payment page might be there because one bank behaves differently from all the others. When you delete the code, you also delete the lesson, and your customers will be the ones who discover it is missing.",
+"A safer approach is to replace the system piece by piece. The team picks one small part, builds a modern version next to the old one, and moves users across gradually. If anything goes wrong, they can switch back within minutes. Progress feels slower, but the business keeps running the whole time.",
+"There are exceptions, of course. If the technology is no longer supported, or if the product itself has changed beyond recognition, a fresh start may be the only sensible option. Even then, it is worth asking what the old system knows that you don't."],
+qs: [["Why can strange old code be useful?",["It runs faster", "It is easier to read", "It may solve a special case"],2,"Đoạn 2: one bank behaves differently from all the others."],
+["What is the advantage of replacing a system piece by piece?",["It is always cheaper", "The team can switch back quickly", "It needs no testing"],1,"Đoạn 3: they can switch back within minutes."],
+["When might a full rewrite make sense?",["When the technology is no longer supported", "When the code looks ugly", "When a new developer joins"],0,"Đoạn 4: If the technology is no longer supported..."]] },
+{ id: "newtool", lv: "B2", t: "Why nobody uses the new tool", k: "Báo cáo", p: [
+"Six months ago, our department introduced a new project management tool. It was modern, powerful and far from cheap. Last week we looked at the figures and found that only one in four employees had opened it in the past month. Everyone else had quietly gone back to spreadsheets.",
+"We interviewed twelve colleagues to find out why. Hardly anyone disliked the tool itself. What put them off was the way it had been introduced: a single one-hour training session, a long PDF, and an email saying that spreadsheets would be \"phased out\". No one had explained what was in it for them.",
+"The teams that did adopt it had one thing in common. In each case, a respected colleague had started using it for real work and had shown others how much time it saved. In other words, people followed people, not instructions.",
+"We therefore recommend a different approach for the next rollout. Start with two volunteer teams, let them shape the way the tool is set up, and share their results before inviting anyone else. It may take longer on paper, but it is far more likely to last."],
+qs: [["What did the figures show?",["Most people had stopped using the tool", "The tool was too slow", "Spreadsheets had been deleted"],0,"Đoạn 1: only one in four employees had opened it."],
+["What put people off?",["The price", "How it was introduced", "Its old design"],1,"Đoạn 2: What put them off was the way it had been introduced."],
+["What helped some teams adopt it?",["A strict rule", "A longer PDF", "A trusted colleague's example"],2,"Đoạn 3: a respected colleague had started using it for real work."]] },
+{ id: "shortcuts", lv: "C1", t: "The hidden price of a quick fix", k: "Bài viết", p: [
+"Few phrases are as seductive in a software company as \"just for now\". A customer is waiting, the deadline is looming, and someone proposes a shortcut that everybody agrees to clean up later. Needless to say, later seldom comes. The shortcut settles in, other features are built on top of it, and within a year it has quietly become part of the foundation.",
+"Engineers call this technical debt, and the metaphor is more apt than it first appears. Borrowing is not inherently foolish: a company that takes on debt to seize an opportunity may be acting perfectly rationally. What ruins people is borrowing without keeping track of what they owe, and mistaking the loan for income.",
+"The same holds true for code. A team that deliberately cuts a corner, writes down why, and sets a date to revisit it has made a business decision. A team that does so out of habit has merely lowered its standards, and will pay interest in the form of slower releases, baffling bugs and a gradual loss of morale.",
+"Perhaps the most damaging consequence is that the cost remains invisible to those who set the priorities. Managers see features arriving more slowly and conclude that the team has become complacent, when in reality it is wading through the consequences of decisions nobody remembers making. Making that cost visible, in plain language and with real figures, may well be the most valuable thing a senior engineer can do."],
+qs: [["What does the writer say about taking on debt?",["It is always a mistake", "It can be a reasonable choice", "It only affects small companies"],1,"Đoạn 2: Borrowing is not inherently foolish."],
+["What separates a business decision from lower standards?",["Doing it deliberately and planning to return to it", "Asking the customer first", "Working faster"],0,"Đoạn 3: deliberately cuts a corner, writes down why, and sets a date to revisit it."],
+["Why do managers misjudge the team?",["They dislike engineers", "They read the code themselves", "They can't see the cost of past shortcuts"],2,"Đoạn 4: the cost remains invisible to those who set the priorities."]] },
+{ id: "between", lv: "C1", t: "Reading between the lines at work", k: "Bài viết", p: [
+"\"That's an interesting idea.\" In some offices this sentence is praise; in others it is the kindest way of saying no. For anyone working in a second language, the real challenge is often not grammar but working out what has been left unsaid.",
+"English-speaking colleagues, particularly the British, tend to soften criticism to the point where it can be missed altogether. \"You might want to have another look at this\" is rarely a suggestion. \"I'm sure it's my fault, but I didn't quite follow\" usually means that the explanation was confusing. Taken literally, such remarks sound harmless, and the speaker may later wonder why nothing was done.",
+"That said, it would be a mistake to assume that everyone speaks in code. Dutch and German colleagues, for instance, are often described as strikingly direct, although generalisations of this kind only go so far. Personality, seniority and the pressure of the moment frequently matter more than nationality.",
+"The safest strategy is to check your understanding without embarrassing anyone. A neutral question such as \"Just so I'm clear, would you like me to change this before Friday?\" turns a vague hint into a concrete request. Far from making you look inexperienced, it signals that you take the work seriously, and it spares both sides an awkward conversation further down the road."],
+qs: [["What is often the hardest part for second-language speakers?",["Pronunciation", "Technical vocabulary", "Understanding what is not said"],2,"Đoạn 1: working out what has been left unsaid."],
+["What does \"You might want to have another look at this\" usually mean?",["Please change it", "It is perfect", "I have no opinion"],0,"Đoạn 2: is rarely a suggestion."],
+["What does the writer recommend?",["Copying British colleagues", "Asking a clear, neutral question", "Avoiding email"],1,"Đoạn 4: turns a vague hint into a concrete request."]] }
 ];

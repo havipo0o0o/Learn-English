@@ -1,6 +1,6 @@
-// 12 hội thoại tự soạn. lines: [người nói, câu tiếng Anh, nghĩa]. qs: [câu hỏi, [lựa chọn], vị trí đáp án đúng, giải thích].
+// Hội thoại tự soạn. lv: trình độ CEFR. lines: [người nói, câu tiếng Anh, nghĩa]. qs: [câu hỏi, [lựa chọn], vị trí đáp án đúng, giải thích].
 export default [
-{ id: "standup", t: "Daily stand-up", vi: "Họp nhanh buổi sáng", c: "Họp", lines: [
+{ id: "standup", lv: "B1", t: "Daily stand-up", vi: "Họp nhanh buổi sáng", c: "Họp", lines: [
 ["Linh","Good morning, everyone. Let's get started. Nam, do you want to go first?","Chào buổi sáng mọi người. Bắt đầu nhé. Nam nói trước nhé?"],
 ["Nam","Sure. Yesterday I finished the login page and opened a pull request.","Vâng. Hôm qua tôi làm xong trang đăng nhập và đã mở pull request."],
 ["Nam","Today I'm going to work on the password reset feature.","Hôm nay tôi sẽ làm tính năng đặt lại mật khẩu."],
@@ -13,7 +13,7 @@ export default [
 qs: [["What did Nam finish yesterday?",["The password reset feature","The login page","The email template"],1,"Nam nói: Yesterday I finished the login page."],
 ["Why is Nam blocked?",["He is waiting for the design team","He can't reproduce a bug","His pull request was rejected"],0,"I'm still waiting for the email template from the design team."],
 ["What does \"take the details offline\" mean here?",["Turn off the internet","Discuss the details outside this meeting","Write the details on paper"],1,"take something offline = trao đổi riêng, ngoài cuộc họp."]] },
-{ id: "bug", t: "Reporting a bug", vi: "Báo lỗi cho lập trình viên", c: "Phần mềm", lines: [
+{ id: "bug", lv: "A2", t: "Reporting a bug", vi: "Báo lỗi cho lập trình viên", c: "Phần mềm", lines: [
 ["Hoa","Hi Tom, do you have a minute? I found a problem in the new build.","Chào Tom, bạn có rảnh một phút không? Tôi thấy một lỗi trong bản build mới."],
 ["Tom","Sure, what's going on?","Được, có chuyện gì vậy?"],
 ["Hoa","The app crashes when I upload a photo from my phone.","Ứng dụng bị sập khi tôi tải ảnh lên từ điện thoại."],
@@ -27,7 +27,7 @@ qs: [["What did Nam finish yesterday?",["The password reset feature","The login 
 qs: [["When does the app crash?",["When Hoa uploads a large photo","Every time Hoa opens the app","When Hoa takes a screenshot"],0,"Only with large photos."],
 ["What did Hoa add to the ticket?",["A video","A screenshot and the log","The source code"],1,"I've attached a screenshot and the log to the ticket."],
 ["Why is the bug critical?",["The customer is angry","Tom is on holiday","They can't release with it"],2,"We can't release the app with this bug."]] },
-{ id: "excel", t: "Help with Excel", vi: "Nhờ đồng nghiệp giúp Excel", c: "Office", lines: [
+{ id: "excel", lv: "A2", t: "Help with Excel", vi: "Nhờ đồng nghiệp giúp Excel", c: "Office", lines: [
 ["Minh","Anna, are you good with Excel? I need some help.","Anna, bạn rành Excel không? Tôi cần giúp một chút."],
 ["Anna","I know a bit. What are you trying to do?","Tôi biết chút ít. Bạn đang muốn làm gì?"],
 ["Minh","I want to see the total sales for each month, but I have two thousand rows.","Tôi muốn xem tổng doanh số từng tháng, nhưng có tới hai nghìn dòng."],
@@ -41,7 +41,7 @@ qs: [["When does the app crash?",["When Hoa uploads a large photo","Every time H
 qs: [["What does Minh want to know?",["The number of customers","Total sales for each month","The price of each product"],1,"I want to see the total sales for each month."],
 ["What tool does Anna suggest?",["A chart","A macro","A pivot table"],2,"Then you should use a pivot table."],
 ["Why was one month missing?",["A filter was on","The data was deleted","The formula was wrong"],0,"Maybe there's a filter on... You're right."]] },
-{ id: "deadline", t: "Asking for more time", vi: "Xin dời deadline", c: "Quản lý", lines: [
+{ id: "deadline", lv: "B1", t: "Asking for more time", vi: "Xin dời deadline", c: "Quản lý", lines: [
 ["Duc","Hi Karen, can I talk to you about the report deadline?","Chào Karen, tôi nói chuyện với chị về hạn nộp báo cáo được không?"],
 ["Karen","Of course. Is everything on track?","Được chứ. Mọi thứ vẫn đúng tiến độ chứ?"],
 ["Duc","To be honest, we're a little behind schedule.","Thật lòng thì chúng tôi hơi chậm tiến độ."],
@@ -55,7 +55,7 @@ qs: [["What does Minh want to know?",["The number of customers","Total sales for
 qs: [["Why is the team behind schedule?",["The client sent the data late","Two people are sick","The computer crashed"],0,"The client sent us the data two days late."],
 ["What will Duc send by Monday morning?",["The full report","The main results","The raw data"],1,"I can send you the main results by Monday morning."],
 ["Which sentence is the polite way to ask?",["Move the deadline to Tuesday.","I want Tuesday.","Would it be possible to move the deadline to next Tuesday?"],2,"Would it be possible to... là cách đề nghị lịch sự."]] },
-{ id: "online", t: "Audio problems", vi: "Trục trặc khi họp online", c: "Họp", lines: [
+{ id: "online", lv: "A2", t: "Audio problems", vi: "Trục trặc khi họp online", c: "Họp", lines: [
 ["Peter","Hello, can everyone hear me?","Xin chào, mọi người nghe thấy tôi không?"],
 ["Mai","Yes, we can hear you, but your video is off.","Có, nghe được, nhưng video của bạn đang tắt."],
 ["Peter","Sorry, my camera isn't working today. Is Ken here?","Xin lỗi, hôm nay camera của tôi bị hỏng. Ken có đây chưa?"],
@@ -69,7 +69,7 @@ qs: [["Why is the team behind schedule?",["The client sent the data late","Two p
 qs: [["What is wrong with Peter's computer?",["The camera isn't working","The microphone is broken","It is very slow"],0,"My camera isn't working today."],
 ["What was Ken's first problem?",["He was late","He was on mute","He couldn't see the agenda"],1,"Hi Ken. You're on mute."],
 ["\"You're breaking up\" means...",["You are leaving the meeting","Your voice is not clear because of the connection","You are talking too much"],1,"breaking up = tiếng bị ngắt quãng do mạng."]] },
-{ id: "demo", t: "Product demo", vi: "Demo sản phẩm cho khách", c: "Khách hàng", lines: [
+{ id: "demo", lv: "B1", t: "Product demo", vi: "Demo sản phẩm cho khách", c: "Khách hàng", lines: [
 ["Thao","Thank you all for joining. Today I'd like to walk you through the new version.","Cảm ơn mọi người đã tham gia. Hôm nay tôi xin giới thiệu từng phần của phiên bản mới."],
 ["Thao","As you can see, the dashboard is much simpler now.","Như mọi người thấy, bảng điều khiển giờ đơn giản hơn nhiều."],
 ["Client","It looks nice. Can we change the colors?","Trông đẹp đấy. Chúng tôi đổi màu được không?"],
@@ -83,7 +83,7 @@ qs: [["What is wrong with Peter's computer?",["The camera isn't working","The mi
 qs: [["Where can the client change the colors?",["In the settings","On the report page","They can't change them"],0,"You'll find that option in the settings."],
 ["Which formats can the report be exported to?",["Word or PDF","Excel or PDF","Excel or email"],1,"You can choose Excel or PDF."],
 ["What about mobile phones?",["It works now","It will never work","It is planned for next quarter"],2,"It's on our roadmap for the next quarter."]] },
-{ id: "review", t: "Code review", vi: "Góp ý code lịch sự", c: "Phần mềm", lines: [
+{ id: "review", lv: "B1", t: "Code review", vi: "Góp ý code lịch sự", c: "Phần mềm", lines: [
 ["Emma","Hi Quan, I had a look at your pull request. Nice work overall.","Chào Quân, tôi đã xem pull request của bạn. Nhìn chung làm tốt lắm."],
 ["Quan","Thanks! Is there anything I should change?","Cảm ơn! Có gì tôi nên sửa không?"],
 ["Emma","Just two small things. First, this function is quite long.","Chỉ hai việc nhỏ. Thứ nhất, hàm này khá dài."],
@@ -96,7 +96,7 @@ qs: [["Where can the client change the colors?",["In the settings","On the repor
 qs: [["What does Emma suggest first?",["Deleting the function","Splitting the function","Renaming the function"],1,"What do you think about splitting it into two parts?"],
 ["What did Quan forget?",["The case where the list is empty","To open a pull request","To write a comment"],0,"I missed that edge case."],
 ["When will Emma approve the change?",["Right now","Next week","After Quan makes the changes"],2,"Once that's done, I'll approve it."]] },
-{ id: "smalltalk", t: "Coffee break", vi: "Trò chuyện giờ nghỉ", c: "Xã giao", lines: [
+{ id: "smalltalk", lv: "A2", t: "Coffee break", vi: "Trò chuyện giờ nghỉ", c: "Xã giao", lines: [
 ["James","Hey Lan, how was your weekend?","Chào Lan, cuối tuần của bạn thế nào?"],
 ["Lan","It was great, thanks. I went hiking with some friends. How about you?","Tuyệt lắm, cảm ơn. Tôi đi leo núi với vài người bạn. Còn bạn?"],
 ["James","Nothing special. I stayed home and watched a few movies.","Không có gì đặc biệt. Tôi ở nhà xem vài bộ phim."],
@@ -110,7 +110,7 @@ qs: [["What does Emma suggest first?",["Deleting the function","Splitting the fu
 qs: [["What did Lan do at the weekend?",["She watched movies","She went hiking","She worked"],1,"I went hiking with some friends."],
 ["Why can't Lan join the lunch?",["She has a client call","She is on holiday","She doesn't like the food"],0,"I have a call with a client at noon."],
 ["How does Lan end the conversation politely?",["Goodbye forever.","I'm bored.","I should get back to work. Nice talking to you!"],2,"Câu này dùng để kết thúc trò chuyện lịch sự."]] },
-{ id: "interview", t: "Job interview", vi: "Phỏng vấn xin việc", c: "Phỏng vấn", lines: [
+{ id: "interview", lv: "B1", t: "Job interview", vi: "Phỏng vấn xin việc", c: "Phỏng vấn", lines: [
 ["Interviewer","Thanks for coming in today. Could you tell me a little about yourself?","Cảm ơn bạn đã đến hôm nay. Bạn giới thiệu đôi chút về mình được không?"],
 ["Candidate","Sure. I'm a software developer with three years of experience.","Vâng. Tôi là lập trình viên với ba năm kinh nghiệm."],
 ["Candidate","In my current job, I build web applications for small businesses.","Ở công việc hiện tại, tôi xây dựng ứng dụng web cho doanh nghiệp nhỏ."],
@@ -124,7 +124,7 @@ qs: [["What did Lan do at the weekend?",["She watched movies","She went hiking",
 qs: [["How much experience does the candidate have?",["Two years","Three years","Five years"],1,"A software developer with three years of experience."],
 ["What was the difficult situation?",["The website went down before a sale","The team lost a customer","The candidate was late"],0,"Our website went down an hour before a big sale."],
 ["What does the candidate ask about?",["The salary","The office address","A typical day in the team"],2,"What does a typical day look like for this team?"]] },
-{ id: "client", t: "Clarifying requirements", vi: "Làm rõ yêu cầu với khách", c: "Khách hàng", lines: [
+{ id: "client", lv: "B1", t: "Clarifying requirements", vi: "Làm rõ yêu cầu với khách", c: "Khách hàng", lines: [
 ["Client","We need a better search function in the app.","Chúng tôi cần chức năng tìm kiếm tốt hơn trong ứng dụng."],
 ["Huy","Could you tell me more about what you mean by better?","Anh nói rõ hơn \"tốt hơn\" nghĩa là gì được không ạ?"],
 ["Client","Well, it's too slow, and customers can't filter the results.","À, nó quá chậm, và khách hàng không lọc được kết quả."],
@@ -138,7 +138,7 @@ qs: [["How much experience does the candidate have?",["Two years","Three years",
 qs: [["What is wrong with the search now?",["It is slow and has no filters","It is too expensive","It shows wrong colors"],0,"It's too slow, and customers can't filter the results."],
 ["Which filter is optional?",["Price","Location","Color"],2,"Color would be nice to have = có thì tốt, không bắt buộc."],
 ["What will Huy do by Thursday?",["Finish the feature","Reply with more information","Visit the client"],1,"I'll get back to you by Thursday."]] },
-{ id: "support", t: "Calling IT support", vi: "Gọi bộ phận IT", c: "Office", lines: [
+{ id: "support", lv: "A2", t: "Calling IT support", vi: "Gọi bộ phận IT", c: "Office", lines: [
 ["Support","IT support, this is Alex. How can I help you?","Bộ phận hỗ trợ IT, tôi là Alex. Tôi giúp gì được cho bạn?"],
 ["Ngoc","Hi, I can't log in to my email this morning.","Chào anh, sáng nay tôi không đăng nhập được email."],
 ["Support","Okay. Do you see an error message?","Vâng. Bạn có thấy thông báo lỗi không?"],
@@ -152,7 +152,7 @@ qs: [["What is wrong with the search now?",["It is slow and has no filters","It 
 qs: [["What is Ngoc's problem?",["Her laptop is broken","Her password has expired","Her phone is lost"],1,"It says my password has expired."],
 ["How often do passwords change?",["Every nine days","Every nineteen days","Every ninety days"],2,"every ninety days: chú ý phân biệt ninety và nineteen."],
 ["What must the new password have?",["At least twelve characters and one number","Exactly ten characters","The user's name"],0,"At least twelve characters and one number."]] },
-{ id: "retro", t: "Sprint retrospective", vi: "Họp nhìn lại sau sprint", c: "Họp", lines: [
+{ id: "retro", lv: "B1", t: "Sprint retrospective", vi: "Họp nhìn lại sau sprint", c: "Họp", lines: [
 ["Linh","Let's look back at the last two weeks. What went well?","Mình cùng nhìn lại hai tuần vừa rồi. Điều gì đã làm tốt?"],
 ["Tom","I think our communication was much better than before.","Tôi nghĩ việc trao đổi của chúng ta tốt hơn trước nhiều."],
 ["Hoa","I agree. The short daily meetings really helped.","Tôi đồng ý. Các buổi họp ngắn mỗi ngày thật sự có ích."],
@@ -166,4 +166,74 @@ qs: [["What is Ngoc's problem?",["Her laptop is broken","Her password has expire
 qs: [["What went well?",["Testing","Communication","The release date"],1,"Our communication was much better than before."],
 ["What was the problem?",["Too many bugs on the last day","Too many meetings","Not enough people"],0,"We found too many bugs on the last day."],
 ["What will they try next sprint?",["Longer meetings","Finishing features by Wednesday","Testing only on Friday"],1,"How about finishing new features by Wednesday?"]] },
+{ id: "disagree", lv: "B2", t: "Disagreeing politely", vi: "Phản đối ý kiến một cách lịch sự", c: "Họp", lines: [
+["Peter","I think we should rebuild the whole reporting module from scratch.","Tôi nghĩ mình nên làm lại toàn bộ phần báo cáo từ đầu."],
+["Mai","I see where you're coming from, but I'm not sure that's the best use of our time.","Tôi hiểu ý anh, nhưng tôi không chắc đó là cách dùng thời gian tốt nhất."],
+["Peter","The current code is a nightmare, though. Every small change breaks something else.","Nhưng code hiện tại tệ kinh khủng. Sửa chút gì cũng làm hỏng chỗ khác."],
+["Mai","That's a fair point. Still, a full rewrite could easily take three months.","Anh nói cũng đúng. Dù vậy, viết lại hết có thể mất ba tháng như chơi."],
+["Peter","Maybe, but we'd save that time later on, wouldn't we?","Có thể, nhưng sau này mình sẽ bù lại được thời gian đó, đúng không?"],
+["Mai","Possibly. What worries me is that customers won't see anything new until spring.","Có lẽ vậy. Điều tôi lo là đến tận mùa xuân khách hàng vẫn chưa thấy có gì mới."],
+["Peter","So what would you suggest instead?","Vậy thay vào đó bạn đề xuất gì?"],
+["Mai","How about we start with the export feature, since that's where most of the bugs come from?","Hay mình bắt đầu với tính năng xuất file, vì phần lớn lỗi nằm ở đó?"],
+["Peter","I could live with that, as long as we agree on what comes next.","Tôi chấp nhận được, miễn là mình thống nhất bước tiếp theo là gì."],
+["Mai","Absolutely. Let's review the results in a month and take it from there.","Chắc chắn rồi. Một tháng nữa mình xem lại kết quả rồi tính tiếp."]],
+qs: [["Why does Peter want to rebuild the module?",["Small changes keep breaking things", "Customers asked for a new design", "It will only take a week"],0,"Every small change breaks something else."],
+["What is Mai's main worry?",["The team is too small", "Customers would wait too long for something new", "The export feature works well"],1,"customers won't see anything new until spring."],
+["What does \"I could live with that\" mean?",["I love that idea", "I can't accept that", "It's acceptable to me"],2,"Không phải lựa chọn yêu thích nhất, nhưng chấp nhận được."]] },
+{ id: "complaint", lv: "B2", t: "Calming an angry customer", vi: "Xoa dịu khách hàng đang bực", c: "Khách hàng", lines: [
+["Customer","This is the third time this month your system has gone down. It's simply not good enough.","Đây là lần thứ ba trong tháng hệ thống của các bạn bị sập. Như vậy là không thể chấp nhận được."],
+["Quan","I completely understand your frustration, and I'm sorry for the trouble this has caused.","Tôi hoàn toàn hiểu sự bực bội của anh, và tôi xin lỗi vì những phiền phức vừa qua."],
+["Customer","We had forty people sitting around for two hours with nothing to do.","Chúng tôi có bốn mươi người ngồi không suốt hai tiếng."],
+["Quan","That must have been really stressful. Let me explain what we know so far.","Hẳn là căng thẳng lắm. Để tôi giải thích những gì chúng tôi biết đến giờ."],
+["Quan","The problem was caused by a faulty update, and we rolled it back as soon as we noticed.","Sự cố do một bản cập nhật lỗi gây ra, và chúng tôi đã quay lại bản cũ ngay khi phát hiện."],
+["Customer","And how do I know it won't happen again next week?","Vậy làm sao tôi biết tuần sau chuyện này không lặp lại?"],
+["Quan","From now on, every update will be tested on a copy of your system first.","Từ nay, mọi bản cập nhật sẽ được thử trước trên một bản sao hệ thống của anh."],
+["Customer","All right, but I'd like to see that in writing.","Được, nhưng tôi muốn có văn bản xác nhận."],
+["Quan","Of course. You'll have a full report in your inbox by tomorrow noon.","Tất nhiên rồi. Trưa mai anh sẽ nhận được báo cáo đầy đủ qua email."],
+["Customer","Fine. I appreciate you taking this seriously.","Được rồi. Cảm ơn bạn đã xử lý việc này nghiêm túc."]],
+qs: [["Why is the customer angry?",["The price has gone up", "The system has failed three times this month", "Quan forgot a meeting"],1,"This is the third time this month."],
+["What caused the problem?",["A faulty update", "A power cut", "Too many users"],0,"The problem was caused by a faulty update."],
+["What does the customer ask for?",["A refund", "A new contact person", "A written promise"],2,"I'd like to see that in writing."]] },
+{ id: "estimate", lv: "B2", t: "Estimating a feature", vi: "Ước lượng thời gian làm tính năng", c: "Phần mềm", lines: [
+["Rachel","Roughly how long would it take to add single sign-on?","Thêm đăng nhập một lần thì mất khoảng bao lâu?"],
+["Duc","It depends on how many providers we need to support.","Còn tùy mình cần hỗ trợ bao nhiêu nhà cung cấp."],
+["Rachel","Let's say just Google and Microsoft for now.","Tạm thời cứ cho là chỉ Google và Microsoft."],
+["Duc","In that case, I'd say two weeks, give or take a few days.","Nếu vậy thì tôi nghĩ hai tuần, xê dịch vài ngày."],
+["Rachel","That's longer than I expected. Is there anything we could leave out?","Lâu hơn tôi tưởng. Có phần nào mình bỏ bớt được không?"],
+["Duc","We could skip the admin screen at first and set things up by hand.","Ban đầu mình có thể bỏ màn hình quản trị và cài đặt thủ công."],
+["Rachel","Would that cause problems further down the line?","Sau này như vậy có gây rắc rối không?"],
+["Duc","Not really, provided that we only have a handful of customers using it.","Không hẳn, miễn là chỉ có một ít khách hàng dùng."],
+["Rachel","Okay. What's the biggest risk, in your opinion?","Được. Theo bạn rủi ro lớn nhất là gì?"],
+["Duc","Testing. If their test accounts aren't ready on time, everything gets pushed back.","Kiểm thử. Nếu tài khoản thử của họ không sẵn sàng đúng hạn, mọi thứ sẽ bị lùi lại."]],
+qs: [["How long does Duc think the feature will take?",["Exactly ten days", "About two weeks", "Two months"],1,"two weeks, give or take a few days."],
+["What could they leave out at first?",["The admin screen", "Google login", "The tests"],0,"We could skip the admin screen at first."],
+["What does \"further down the line\" mean?",["In another office", "On the next page", "Later in the future"],2,"further down the line = về sau này."]] },
+{ id: "scope", lv: "C1", t: "Negotiating the scope", vi: "Thương lượng phạm vi dự án", c: "Khách hàng", lines: [
+["Client","I was under the impression that the mobile version was included in the original quote.","Tôi cứ nghĩ phiên bản di động đã nằm trong báo giá ban đầu."],
+["Ha","I can see how that might have come across, but the proposal only covers the web application.","Tôi hiểu vì sao anh nghĩ vậy, nhưng đề xuất chỉ bao gồm ứng dụng web."],
+["Client","That puts me in a rather awkward position, because I've already announced it internally.","Vậy thì khó xử cho tôi quá, vì tôi đã thông báo nội bộ rồi."],
+["Ha","I appreciate that. Had we known earlier, we would have flagged it straight away.","Tôi hiểu. Nếu biết sớm hơn, chúng tôi đã báo ngay cho anh."],
+["Client","Is there any room for manoeuvre on the budget?","Về ngân sách thì có thể linh động chút nào không?"],
+["Ha","Realistically, we can't absorb the full cost, but we might be able to meet you halfway.","Thực tế mà nói, chúng tôi không thể gánh hết chi phí, nhưng có thể nhượng bộ một phần."],
+["Client","I'm listening.","Tôi đang nghe đây."],
+["Ha","Suppose we made the web version work well on phones and postponed the native app until next year.","Giả sử chúng tôi làm bản web chạy tốt trên điện thoại và dời ứng dụng riêng sang năm sau."],
+["Client","That would certainly take the pressure off, provided it doesn't look like a compromise.","Như vậy chắc chắn sẽ đỡ áp lực, miễn là trông không giống một giải pháp chắp vá."],
+["Ha","It won't. In fact, most of your users are unlikely to notice the difference.","Không đâu. Thực ra phần lớn người dùng của anh sẽ khó nhận ra khác biệt."]],
+qs: [["What did the client misunderstand?",["The deadline", "What the quote covered", "Who the users were"],1,"the proposal only covers the web application."],
+["What does \"meet you halfway\" mean here?",["Compromise on the cost", "Meet in another city", "Finish half of the work"],0,"meet someone halfway = mỗi bên nhường một ít."],
+["What does Ha propose?",["Cancelling the project", "Building two native apps now", "A phone-friendly web version first, a native app later"],2,"postponed the native app until next year."]] },
+{ id: "outage", lv: "C1", t: "Briefing senior management", vi: "Giải trình sự cố với ban giám đốc", c: "Quản lý", lines: [
+["Director","Let's cut to the chase. How did a routine change take down the entire platform?","Vào thẳng vấn đề nhé. Sao một thay đổi thường lệ lại làm sập cả nền tảng?"],
+["Khanh","In hindsight, we underestimated how tightly the billing service was coupled to everything else.","Giờ nhìn lại, chúng tôi đã đánh giá thấp mức độ phụ thuộc của mọi thứ vào dịch vụ thanh toán."],
+["Director","Shouldn't that have been picked up during testing?","Đáng lẽ chuyện đó phải được phát hiện khi kiểm thử chứ?"],
+["Khanh","Ideally, yes. The trouble is that our test environment doesn't reflect real traffic.","Lý tưởng thì đúng vậy. Vấn đề là môi trường thử không phản ánh lượng truy cập thật."],
+["Director","I'm less interested in who's to blame than in what it would take to prevent a repeat.","Tôi không quan tâm lỗi của ai bằng việc cần gì để chuyện này không lặp lại."],
+["Khanh","Essentially two things: gradual rollouts, and the authority to stop a release without escalating it.","Về cơ bản là hai thứ: phát hành từng phần, và quyền dừng phát hành mà không phải xin ý kiến cấp trên."],
+["Director","The second one may raise a few eyebrows.","Điều thứ hai có thể khiến một số người không hài lòng."],
+["Khanh","Perhaps, but had we been able to act immediately, the outage would have lasted ten minutes, not ninety.","Có thể, nhưng nếu được hành động ngay, sự cố chỉ kéo dài mười phút chứ không phải chín mươi."],
+["Director","That's a compelling argument. Put together a one-page proposal and I'll back it.","Lập luận rất thuyết phục. Hãy soạn đề xuất một trang, tôi sẽ ủng hộ."],
+["Khanh","Thank you. You'll have it first thing tomorrow.","Cảm ơn anh. Sáng mai anh sẽ có ngay."]],
+qs: [["Why wasn't the problem found in testing?",["Nobody ran any tests", "The test environment isn't like real use", "The testers were on leave"],1,"our test environment doesn't reflect real traffic."],
+["What does the director care about most?",["Preventing the same problem", "Finding who is guilty", "Reducing the budget"],0,"I'm less interested in who's to blame..."],
+["What does \"raise a few eyebrows\" mean?",["Save some money", "Make people laugh", "Surprise or bother some people"],2,"raise eyebrows = khiến người khác ngạc nhiên hoặc không đồng tình."]] }
 ];
