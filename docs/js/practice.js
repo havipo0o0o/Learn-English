@@ -1,7 +1,8 @@
 // Luyện một nguồn nghe (video hoặc hội thoại): nghe, chép chính tả, xem lời, shadowing, tóm tắt.
-// src: {id, title, segs:[{en, vi?, who?}], play(i,{slow}), playAll(onLine), stop(), qs?, edit?(i, patch), noText}
-import { ic, h, set, $, on, diffView, tapText, sayBtn, spin, toast, needKey } from "./ui.js";
-import { diff } from "./diff.js";
+// src: {key, id, title, segs:[{en, vi?, who?}], play(i,{slow}), playAll(onLine), stop(), qs?, edit?(i, patch), noText}
+import { ic, h, set, $, on, tapText, tone, sayBtn, spin, toast, needKey } from "./ui.js";
+import { dictBox } from "./dictation.js";
+import { mark, lines, tabMarks } from "./done.js";
 import { gradeInto } from "./grade.js";
 import { sayBox, answerBox } from "./boxes.js";
 import { hit, save, D } from "./store.js";
@@ -13,7 +14,7 @@ import { quiz } from "./quiz.js";
 const avg = a => Math.round(a.reduce((t, x) => t + x, 0) / a.length);
 export function practice(el, src) {
   const tabs = [["listen", "1. Nghe"], ["dict", "2. Chép"], ["text", "3. Lời & từ"], ["shadow", "4. Nói theo"], ["sum", "5. Tóm tắt"]];
-  const st = { dict: { i: 0, r: [] }, shadow: { i: 0, r: [] } };
+  const st = { dict: { i: -1, r: [] }, shadow: { i: -1, r: [] } };
   set(el, h`<div class="tabs" role="tablist">${tabs.map(([k, n]) => h`<button role="tab" data-tab="${k}">${n}</button>`)}</div><div class="pane"></div>`);
   const pane = $(".pane", el);
   const go = k => { src.stop(); el.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); set(pane, ""); const box = pane.appendChild(document.createElement("div")); ({ listen, dict, text, shadow, sum })[k](box, go); };
@@ -23,26 +24,29 @@ export function practice(el, src) {
     set(p, h`<p class="hint">Nghe cả bài mà không nhìn lời. Lần đầu chỉ cần nắm ý chính, lần hai nghe thêm chi tiết.</p>
       <div class="btns"><button class="pri" data-all data-key="w">${ic("play")}Nghe cả bài</button><button class="btn" data-stop>Dừng</button><button class="btn" data-nx>Sang phần chép</button></div>${src.qs ? h`<div class="q"></div>` : ""}`);
     on(p, "[data-all]", () => src.playAll()); on(p, "[data-stop]", () => src.stop()); on(p, "[data-nx]", () => go("dict"));
-    if (src.qs) quiz($(".q", p), { title: "Câu hỏi nghe hiểu", qs: src.qs, kind: "listening", data: { dialogue: src.segs.map(s => (s.who ? s.who + ": " : "") + s.en) }, onDone: () => { hit("listen"); save(); } });
+    if (src.qs) quiz($(".q", p), { title: "Câu hỏi nghe hiểu", qs: src.qs, kind: "listening", mk: [src.key, "listen"], data: { dialogue: src.segs.map(s => (s.who ? s.who + ": " : "") + s.en) }, onDone: () => { hit("listen"); save(); } });
   }
   // Bài đi từng câu, dùng chung cho chép chính tả và nói theo
   function steps(p, k, draw, finish) {
     if (!src.segs.length) { set(p, src.noText); return; }
-    const s = st[k];
+    const s = st[k], N = src.segs.length;
+    if (s.i < 0) { const c = lines(src.key, k); s.i = Math.max(0, src.segs.findIndex((_, i) => c[i] == null)); }   // học tiếp từ câu chưa làm
+    const dot = (b, i) => { const v = lines(src.key, k)[i]; b.className = v == null ? "" : tone(v); b.title = v == null ? `Câu ${i + 1}: chưa làm` : `Câu ${i + 1}: ${v} điểm`; };
     const show = () => {
       if (s.i >= src.segs.length) { end(); return; }
       set(p, h`<div class="top"><span>Câu ${s.i + 1}/${src.segs.length}</span><span>${s.r.length ? `Trung bình ${avg(s.r.map(x => x.score))}` : ""}</span></div>
-        <div class="prog"><i style="width:${s.i * 100 / src.segs.length}%"></i></div>
+        <div class="sens" role="group" aria-label="Chọn câu">${src.segs.map((_, i) => h`<button type="button" data-go="${i}" ${i === s.i ? h`aria-current="true"` : ""}>${i + 1}</button>`)}</div>
         <div class="btns"><button class="pri" data-p data-key="w">${ic("sound")}Nghe</button><button class="btn" data-ps data-key="q">${ic("slow")}Chậm</button></div><div class="step"></div>
         <div class="btns foot"><button class="btn" data-prev ${s.i ? "" : h`disabled`}>Câu trước</button><button class="btn" data-next data-key="enter">Câu tiếp</button><button class="btn" data-end ${s.r.length ? "" : h`disabled`}>Nộp chấm (${s.r.length} câu)</button></div>`);
-      const i = s.i;
+      const i = s.i, bar = $(".sens", p), at = bar.children[i]; [...bar.children].forEach(dot); bar.scrollLeft = at.offsetLeft - bar.offsetLeft - bar.clientWidth / 2 + at.offsetWidth / 2;
+      on(bar, "[data-go]", b => { src.stop(); s.i = +b.dataset.go; show(); });
       on(p, "[data-p]", () => src.play(i)); on(p, "[data-ps]", () => src.play(i, { slow: true }));
       on(p, "[data-prev]", () => { src.stop(); s.i--; show(); }); on(p, "[data-next]", () => { src.stop(); s.i++; show(); }); on(p, "[data-end]", end);
-      draw($(".step", p), src.segs[i], i, r => { s.r = s.r.filter(x => x.i !== i).concat({ i, ...r }); const b = $("[data-end]", p); b.disabled = false; b.textContent = `Nộp chấm (${s.r.length} câu)`; });
+      draw($(".step", p), src.segs[i], i, r => { s.r = s.r.filter(x => x.i !== i).concat({ i, ...r }); mark(src.key, k, r.score, { i, of: N }); dot(at, i); const b = $("[data-end]", p); b.disabled = false; b.textContent = `Nộp chấm (${s.r.length} câu)`; });
       src.play(i);
     };
     const end = () => {
-      src.stop(); if (!s.r.length) { set(p, h`<div class="card mid"><p>Bạn chưa làm câu nào.</p><button class="pri" data-re>Làm lại từ đầu</button></div>`); on(p, "[data-re]", () => { s.i = 0; show(); }); return; }
+      src.stop(); if (!s.r.length) { set(p, h`<div class="card mid"><p>Bạn chưa làm câu nào ở lượt này.</p><button class="pri" data-re>Làm lại từ đầu</button></div>`); on(p, "[data-re]", () => { s.i = 0; show(); }); return; }
       const rs = s.r.slice().sort((a, b) => a.i - b.i), sc = avg(rs.map(x => x.score));
       hit("listen"); save(); s.i = 0; s.r = [];
       set(p, h`<h3>Kết quả ${rs.length} câu</h3><div class="gr"></div><div class="btns"><button class="btn" data-re>Làm lại</button></div>`);
@@ -54,10 +58,7 @@ export function practice(el, src) {
 
   function dict(p) {
     steps(p, "dict", (box, seg, i, done) => {
-      set(box, h`<form><textarea rows="2" lang="en" placeholder="Gõ câu bạn nghe được..." spellcheck="false" autocomplete="off" aria-label="Câu bạn nghe được"></textarea><div class="btns"><button class="pri">Kiểm tra</button></div></form><div class="res"></div>`);
-      const ta = $("textarea", box); ta.focus({ preventScroll: true });
-      const chk = e => { e?.preventDefault(); const typed = ta.value.trim(); if (!typed) { toast("Bạn chưa gõ gì."); return; } const d = diff(seg.en, typed); set($(".res", box), h`<p><b class="lead">${d.score}/100</b></p>${diffView(d)}${seg.vi ? h`<p class="use">${seg.vi}</p>` : ""}`); ta.blur(); done({ score: d.score, expected: seg.en, typed }); };
-      $("form", box).onsubmit = chk; ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) chk(e); };
+      dictBox(box, { en: seg.en, vi: seg.vi, play: () => src.play(i), onDone: done });
     }, (g, rs, sc) => gradeInto(g, "dictation", { title: src.title, sentences: rs.length, worst: worst(rs).map(({ expected, typed, score }) => ({ expected, typed, score })) }, { local: sc }));
   }
   function shadow(p) {
@@ -97,7 +98,7 @@ export function practice(el, src) {
   }
   function sum(p) {
     set(p, h`<p class="hint">Nói hoặc viết 3–4 câu tiếng Anh: bài nói về ai, chuyện gì, kết quả ra sao?</p><div class="ab"></div><div class="gr"></div>`);
-    answerBox($(".ab", p), { ph: "This video is about...", rows: 4, onSend: (t, m) => { hit("listen"); save(); gradeInto($(".gr", p), "summary", { title: src.title, source: src.segs.length ? src.segs.map(s => s.en).join(" ").slice(0, 6000) : null, learner: t, ...m }); } });
+    answerBox($(".ab", p), { ph: "This video is about...", rows: 4, onSend: (t, m) => { hit("listen"); save(); gradeInto($(".gr", p), "summary", { title: src.title, source: src.segs.length ? src.segs.map(s => s.en).join(" ").slice(0, 6000) : null, learner: t, ...m }, { mk: [src.key, "sum"] }); } });
   }
-  go("listen");
+  tabMarks(el, src.key); go("listen");
 }

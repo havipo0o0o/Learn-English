@@ -17,10 +17,16 @@ function clean(o) {
   for (const [k, v] of Object.entries(obj(o.scripts))) { const s = arr(v).filter(x => str(x.en)).map(x => ({ a: +x.a || 0, b: +x.b || 0, en: x.en })); if (s.length) scripts[k] = s; }
   const days = bare();
   for (const [k, v] of Object.entries(obj(o.days))) if (/^\d{4}-\d\d-\d\d$/.test(k)) days[k] = Object.fromEntries(Object.entries(obj(v)).filter(([, n]) => typeof n === "number"));
+  const done = bare(), num = v => typeof v === "number" ? Math.min(100, Math.max(0, Math.round(v))) : null;
+  for (const [k, v] of Object.entries(obj(o.done))) for (const [q, e] of Object.entries(obj(v))) {
+    if (!e || typeof e !== "object" || !str(e.d)) continue;
+    const r = { s: num(e.s), d: e.d }; if (e.c && +e.of > 0) { r.of = +e.of; r.c = Object.fromEntries(Object.entries(obj(e.c)).filter(([i, n]) => /^\d+$/.test(i) && num(n) != null)); }
+    (done[k] ??= {})[q] = r;
+  }
   const dict = bare();
   for (const [k, v] of Object.entries(obj(o.dict))) if (v && str(v.vi)) dict[k] = v;
   return {
-    p, scripts, days, dict,
+    p, scripts, days, dict, done,
     custom: arr(o.custom).filter(x => str(x.w) && str(x.vi) && Array.isArray(x.ex) && x.ex.length && x.ex.every(e => Array.isArray(e) && str(e[0]))),
     errs: arr(o.errs).filter(x => str(x.wrong) && str(x.fix) && str(x.d)),
     scores: arr(o.scores).filter(x => typeof x.s === "number" && str(x.k) && str(x.d)),
@@ -94,6 +100,12 @@ export function fromCode(code) {
   D.pending = union(D.pending, n.pending, x => x.id);
   // điểm không có mã riêng: chỉ thêm những ngày mà máy này chưa có điểm
   const have = new Set(D.scores.map(x => x.d + x.k)); D.scores = D.scores.concat(n.scores.filter(x => !have.has(x.d + x.k))).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  // bài đã làm: giữ điểm cao hơn ở từng bước, từng câu
+  for (const k in n.done) for (const [q, b] of Object.entries(n.done[k])) {
+    const o = D.done[k] ??= {}, a = o[q]; if (!a) { o[q] = b; continue; }
+    if (a.c && b.c) { for (const i in b.c) a.c[i] = Math.max(a.c[i] ?? 0, b.c[i]); const v = Object.values(a.c); a.s = Math.round(v.reduce((x, y) => x + y, 0) / v.length); } else if (b.s != null) a.s = Math.max(a.s ?? 0, b.s);
+    if (b.d > a.d) a.d = b.d;
+  }
   save(); return Object.keys(n.p).length;
 }
 export function reset() { Object.assign(D, clean({})); save(); }

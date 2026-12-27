@@ -6,6 +6,7 @@ import { D, S, save, fromCode } from "../store.js";
 import { YT, parseId, parseScript, split, align } from "../youtube.js";
 import { speak, stopAll } from "../speech.js";
 import { practice } from "../practice.js";
+import { badge, count, forget, PARTS } from "../done.js";
 import { okLv, tag, levelBar, wireLevel, none } from "../level.js";
 import { ask, hasKey } from "../ai.js";
 
@@ -22,10 +23,10 @@ const wireFile = (el, done) => { const f = $("[data-file]", el); if (f) f.onchan
 function home(el) {
   const shown = every().filter(v => !D.hidden.includes(v.id)), V = shown.filter(okLv), DL = dialogues.filter(okLv), miss = videos.filter(v => !D.scripts[v.id] && !D.hidden.includes(v.id)).length, cats = [...new Set(V.map(v => v.c))]; if (!cats.includes(cat)) cat = "";
   set(el, h`${head("Nghe & nói theo", "Mỗi bài có 5 bước: nghe, chép chính tả, xem lời, nói theo từng câu, tóm tắt.")}${miss ? h`<div class="note key">${ic("doc")}<span><b>${miss} video chưa có lời thoại.</b> Bấm đúp file <b>nap-loi-thoai.html</b> trên máy tính, hoặc chọn file <b>loi-thoai-video.txt</b> ở đây. Chỉ cần làm một lần.<br>${fileBtn("pri")}</span></div>` : ""}${levelBar([...dialogues, ...shown])}
-    <h2>Hội thoại công sở</h2><p class="use">Có sẵn lời và bản dịch, luyện được ngay.</p>${DL.length ? "" : none}<div class="cards">${DL.map(d => h`<a class="tile" href="#/video/d-${d.id}">${kindIc(d.c)}<b lang="en">${d.t}</b><span>${d.vi}</span><em>${tag(d.lv)} ${d.c} · ${d.lines.length} câu</em></a>`)}</div>
-    <h2>Video YouTube ngắn</h2><p class="use">${miss ? `${miss} video chưa có lời thoại, nạp file ở đầu trang.` : "Đã có lời thoại, bấm vào để luyện từng câu."}</p>
+    <h2>Hội thoại công sở ${count(DL.map(d => "d:" + d.id))}</h2><p class="use">Có sẵn lời và bản dịch, luyện được ngay.</p>${DL.length ? "" : none}<div class="cards">${DL.map(d => h`<a class="tile" href="#/video/d-${d.id}">${kindIc(d.c)}<b lang="en">${d.t}</b><span>${d.vi}</span><em>${tag(d.lv)} ${d.c} · ${d.lines.length} câu</em>${badge("d:" + d.id, PARTS.d)}</a>`)}</div>
+    <h2>Video YouTube ngắn ${count(V.map(v => "v:" + v.id))}</h2><p class="use">${miss ? `${miss} video chưa có lời thoại, nạp file ở đầu trang.` : "Đã có lời thoại, bấm vào để luyện từng câu."}</p>
     <div class="chips pickc"><button class="chip ${cat ? "" : "on"}" data-c="">Tất cả</button>${cats.map(c => h`<button class="chip ${cat === c ? "on" : ""}" data-c="${c}">${c}</button>`)}</div>
-    <div class="cards">${V.filter(v => !cat || v.c === cat).map(v => h`<a class="tile vid" href="#/video/${v.id}"><span class="th"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180">${v.s ? h`<i>${mmss(v.s)}</i>` : ""}</span><b lang="en">${v.t}</b><em>${tag(v.lv)} ${v.by}${D.scripts[v.id] ? " · Đã có lời" : ""}</em></a>`)}</div>
+    <div class="cards">${V.filter(v => !cat || v.c === cat).map(v => h`<a class="tile vid" href="#/video/${v.id}"><span class="th"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180">${v.s ? h`<i>${mmss(v.s)}</i>` : ""}</span><b lang="en">${v.t}</b><em>${tag(v.lv)} ${v.by}${D.scripts[v.id] ? " · Đã có lời" : ""}</em>${badge("v:" + v.id, PARTS.v)}</a>`)}</div>
     <form class="line add"><input name="u" placeholder="Dán link YouTube để thêm video" aria-label="Link YouTube"><button class="btn">Thêm video</button></form>
     ${D.hidden.length ? h`<button class="btn" data-un>Hiện lại ${D.hidden.length} video đã ẩn</button>` : ""}`);
   wireLevel(el, home); wireFile(el, () => { const y = scrollY; home(el); scrollTo(0, y); });
@@ -40,7 +41,7 @@ function dialogue(el, d) {
   let run = 0; const names = [...new Set(d.lines.map(l => l[0]))], line = (i, o = {}) => speak(d.lines[i][1], { ...o, alt: names.indexOf(d.lines[i][0]) % 2 === 1 });
   set(el, h`${back("video", "Tất cả bài")}<h1 lang="en">${d.t}</h1><p class="lead2">${tag(d.lv)} ${d.vi}</p><div class="pr"></div>`);
   practice($(".pr", el), {
-    id: d.id, title: d.t, qs: d.qs, segs: d.lines.map(([who, en, vi]) => ({ who, en, vi })),
+    key: "d:" + d.id, id: d.id, title: d.t, qs: d.qs, segs: d.lines.map(([who, en, vi]) => ({ who, en, vi })),
     play(i, o) { run++; return line(i, o); }, stop() { run++; stopAll(); },
     async playAll(f) { const me = ++run; for (let i = 0; i < d.lines.length && me === run && el.isConnected; i++) { f?.(i); await line(i); await new Promise(r => setTimeout(r, 250)); } },
   });
@@ -67,7 +68,7 @@ function video(el, id) {
   const draw = () => {
     const segs = D.scripts[id] || []; let all = 0;
     practice(pr, {
-      id, title: v.t, segs, noText: h`<div class="note">Bước này cần lời thoại. Nạp file lời thoại ở phía trên, hoặc dán lời thoại của video.</div>`,
+      key: "v:" + id, id, title: v.t, segs, noText: h`<div class="note">Bước này cần lời thoại. Nạp file lời thoại ở phía trên, hoặc dán lời thoại của video.</div>`,
       play(i, o = {}) { all++; stopAll(); return yt.seg(segs[i].a, segs[i].b, Math.max(.25, S.rate * (o.slow ? .7 : 1))).catch(err); },
       stop() { all++; stopAll(); yt.pause(); },
       async playAll(f) {
@@ -86,7 +87,7 @@ function video(el, id) {
       if (!lines.length) { set(stt, h`<div class="note bad">Không thấy mốc thời gian. Hãy sao chép cả phần giờ, ví dụ 0:03.</div>`); return; }
       const dur = yt.dur || v.s || 0; let segs = null; $(".pri", f).disabled = true;
       if (hasKey()) { set(stt, spin("AI đang tách câu...")); try { segs = await aiSplit(lines, dur); } catch (x) { toast(x.message + " Đã dùng cách tách câu đơn giản."); } }
-      segs = segs?.length ? segs : split(lines, dur); D.scripts[id] = segs; save();
+      segs = segs?.length ? segs : split(lines, dur); D.scripts[id] = segs; forget("v:" + id, "dict", "shadow"); save();
       if (el.isConnected) { draw(); $("[data-scr]", el).textContent = "Dán lại lời thoại"; toast(`Đã lưu ${segs.length} câu.`); }
     };
   };

@@ -6,6 +6,7 @@ import { speak } from "../speech.js";
 import { diff, norm, lev } from "../diff.js";
 import { gradeInto } from "../grade.js";
 import { sayBox, answerBox } from "../boxes.js";
+import { dictBox } from "../dictation.js";
 import { wordCard, openWord, status, levelName } from "../lookup.js";
 import { ask, hasKey } from "../ai.js";
 
@@ -46,11 +47,9 @@ const EX = {
   3(box, x, done) {
     const k = pick(x.ex.map((_, i) => i)), [en, vi] = x.ex[k];
     set(box, h`<p class="ask">Nghe và chép lại cả câu</p><div class="btns ctr"><button class="pri" data-p data-key="w">${ic("sound")}Nghe</button><button class="btn" data-ps data-key="q">${ic("slow")}Chậm</button></div>
-      <form><textarea rows="2" lang="en" spellcheck="false" autocomplete="off" aria-label="Câu bạn nghe được" placeholder="Gõ câu bạn nghe được..."></textarea><div class="btns"><button class="pri">Kiểm tra</button></div></form><div class="res"></div><div class="after"></div>`);
+      <div class="dw"></div><div class="after"></div>`);
     on(box, "[data-p]", () => say(x, k + 1)); on(box, "[data-ps]", () => say(x, k + 1, true)); say(x, k + 1);
-    const ta = $("textarea", box); ta.focus({ preventScroll: true });
-    const chk = e => { e.preventDefault(); const typed = ta.value.trim(); if (!typed || ta.disabled) return; ta.disabled = true; $("form .pri", box).disabled = true; const d = diff(en, typed); set($(".res", box), h`<p><b class="lead">${d.score}/100</b></p>${diffView(d)}<p class="use">${vi}</p>`); done(d.score >= 75, { type: "dictation", word: x.w, expected: en, typed, score: d.score }, d.score); };
-    $("form", box).onsubmit = chk; ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) chk(e); };
+    let once = false; dictBox($(".dw", box), { en, vi, play: () => say(x, k + 1), onDone: r => { $(".dw [data-redo]", box)?.remove(); if (once) return; once = true; done(r.score >= 75, { type: "dictation", word: x.w, expected: en, typed: r.typed, score: r.score, hintsUsed: r.hints }, r.score); } });
   },
   4(box, x, done) {
     const s = pick(SITU);

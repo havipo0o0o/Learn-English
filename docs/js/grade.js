@@ -2,6 +2,7 @@
 import { D, save, addScore, addErr, demote, usedWord } from "./store.js";
 import { ask, hasKey } from "./ai.js";
 import { ic, h, set, on, spin, meter, tone, sayBtn } from "./ui.js";
+import { mark } from "./done.js";
 
 // k: kỹ năng, n: tên bài, crit: tiêu chí, how: hướng dẫn riêng cho AI
 const KIND = {
@@ -77,19 +78,21 @@ export const card = (kind, r) => h`<section class="score ${tone(r.score)}" aria-
 </section>`;
 
 // Chấm và hiện phiếu điểm trong el. Không chấm được thì đưa vào hàng chờ. Trả về kết quả hoặc null.
-export async function gradeInto(el, kind, data, { local, meta } = {}) {
+// mk = [bài, bước]: đánh dấu bài đã làm
+export async function gradeInto(el, kind, data, { local, meta, mk } = {}) {
+  if (mk && local != null) { mark(...mk, local); mk = null; }
   const wait = msg => {
-    queue(kind, data, local, meta);
+    queue(kind, data, local, mk ? { ...meta, mk } : meta); if (mk) mark(...mk, null);
     set(el, h`<div class="note">${local != null ? h`<b class="lead">${local}/100</b> ` : ""}${msg} Bài đã được lưu để <a href="#/pending">chấm sau</a>.${hasKey() ? "" : h` <a href="#/settings">Nhập API key</a>`}</div>`);
     return null;
   };
   if (!hasKey()) return wait("Chưa có API key nên AI chưa chấm được.");
   set(el, spin("AI đang chấm..."));
-  try { const r = await grade(kind, data, local); set(el, card(kind, r)); return r; }
+  try { const r = await grade(kind, data, local); set(el, card(kind, r)); if (mk) mark(...mk, r.score); return r; }
   catch (e) {
     set(el, h`<div class="note bad"><p>${e.message}</p><div class="btns"><button class="btn" data-retry>Thử lại</button><button class="btn" data-later>Để chấm sau</button></div></div>`);
     return new Promise(res => {
-      on(el, "[data-retry]", () => gradeInto(el, kind, data, { local, meta }).then(res));
+      on(el, "[data-retry]", () => gradeInto(el, kind, data, { local, meta, mk }).then(res));
       on(el, "[data-later]", () => res(wait("")));
     });
   }
@@ -99,6 +102,7 @@ export async function gradePending(item) {
   const i = D.pending.findIndex(x => x.id === item.id); if (i >= 0) D.pending.splice(i, 1);
   // Bài đặt câu đã tạm cho qua: nếu AI chấm không đạt thì lùi bậc
   if (item.meta?.w && (r.score < 70 || !r.used)) demote(item.meta.w, item.meta.lv);
+  if (Array.isArray(item.meta?.mk)) mark(item.meta.mk[0], item.meta.mk[1], r.score);
   save(); return r;
 }
 export const kindName = k => KIND[k]?.n || k;

@@ -9,6 +9,7 @@ import { sayBox, answerBox } from "../boxes.js";
 import { gradeInto } from "../grade.js";
 import { byForm } from "../words.js";
 import { lookup } from "../lookup.js";
+import { badge, count as doneCount, forget, tabMarks, mark, PARTS } from "../done.js";
 import { okLv, tag, levelBar, wireLevel, none, cur, FOR_AI } from "../level.js";
 
 const okQs = a => (Array.isArray(a) ? a : []).filter(q => typeof q?.q === "string" && Array.isArray(q.o) && q.o.length === 3 && q.o.every(x => typeof x === "string") && [0, 1, 2].includes(q.a)).map(q => [q.q, q.o, q.a, String(q.why || "")]);
@@ -17,9 +18,9 @@ const store = r => { D.reads.unshift({ id: "u" + Date.now().toString(36), d: day
 const all = () => [...D.reads, ...base];
 
 function home(el) {
-  const item = r => h`<a class="tile" href="#/read/${r.id}">${kindIc(r.k)}<b lang="en">${r.t}</b><em>${tag(r.lv)} ${r.k || "Bài của tôi"} · ${count(r.p.join(" "))} từ</em></a>`;
+  const item = r => h`<a class="tile" href="#/read/${r.id}">${kindIc(r.k)}<b lang="en">${r.t}</b><em>${tag(r.lv)} ${r.k || "Bài của tôi"} · ${count(r.p.join(" "))} từ</em>${badge("r:" + r.id, PARTS.r)}</a>`;
   set(el, h`${head("Đọc", "Bấm vào từ để xem nghĩa, trả lời câu hỏi, đọc to rồi tóm tắt.")}${levelBar(base)}
-    ${D.reads.length ? h`<h2>Bài của tôi</h2><div class="cards">${D.reads.map(item)}</div><h2>Bài có sẵn</h2>` : ""}${base.some(okLv) ? "" : none}<div class="cards">${base.filter(okLv).map(item)}</div>
+    ${D.reads.length ? h`<h2>Bài của tôi</h2><div class="cards">${D.reads.map(item)}</div>` : ""}<h2>Bài có sẵn ${doneCount(base.filter(okLv).map(r => "r:" + r.id))}</h2>${base.some(okLv) ? "" : none}<div class="cards">${base.filter(okLv).map(item)}</div>
     <h2>Bài mới do AI viết</h2><p class="use">AI viết ở trình độ ${cur() || "B1"}. Đổi trình độ ở đầu trang.</p>${hasKey() ? h`<form class="line gen"><input name="t" placeholder="Chủ đề, ví dụ: xin nghỉ phép, lỗi server, Excel" aria-label="Chủ đề"><button class="pri">Viết bài</button></form><div class="st"></div>` : needKey("Viết bài mới")}
     <h2>Đọc văn bản của bạn</h2><form class="own"><input name="t" placeholder="Tiêu đề" aria-label="Tiêu đề"><textarea name="x" rows="4" lang="en" placeholder="Dán email, tài liệu hoặc bài báo tiếng Anh. Đừng dán nội dung mật của công ty." aria-label="Văn bản"></textarea><div class="btns"><button class="btn">Mở để đọc</button></div></form>`);
   $(".own", el).onsubmit = e => { e.preventDefault(); const x = e.target.x.value.trim(); if (count(x) < 5) { toast("Dán một đoạn văn bản tiếng Anh trước nhé."); return; } store({ t: e.target.t.value.trim() || x.split(/\s+/).slice(0, 6).join(" ") + "...", k: "Bài tôi dán", p: x.slice(0, 12000).split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean), qs: [] }); };
@@ -34,7 +35,7 @@ function home(el) {
   };
 }
 function article(el, r) {
-  const full = r.p.join("\n\n"), mine = D.reads.includes(r); let run = 0;
+  const full = r.p.join("\n\n"), mine = D.reads.includes(r), key = "r:" + r.id; let run = 0;
   set(el, h`${back("read", "Tất cả bài đọc")}<h1 lang="en">${r.t}</h1>${r.lv ? h`<p class="lead2">${tag(r.lv)} ${r.k || ""}</p>` : ""}<div class="tabs" role="tablist">${[["read", "1. Đọc"], ["qs", "2. Câu hỏi"], ["loud", "3. Đọc to"], ["sum", "4. Tóm tắt"]].map(([k, n]) => h`<button role="tab" data-tab="${k}">${n}</button>`)}</div><div class="pane"></div>`);
   const stop = () => { run++; stopAll(); };
   const go = k => { stop(); el.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); const p = set($(".pane", el), h`<div></div>`).firstElementChild; T[k](p); };
@@ -46,10 +47,10 @@ function article(el, r) {
       on(p, "[data-stop]", stop);
       let sel = "", ctx = ""; p.querySelector("[data-ph]").addEventListener("pointerdown", () => { const s = getSelection(); sel = s.toString().trim(); ctx = s.anchorNode?.parentElement?.closest("[data-ctx]")?.dataset.ctx || ""; });
       on(p, "[data-ph]", () => sel ? lookup(sel.slice(0, 80), ctx) : toast("Bôi đen một cụm từ trong bài trước nhé."));
-      on(p, "[data-del]", () => { D.reads = D.reads.filter(x => x.id !== r.id); save(); location.hash = "#/read"; });
+      on(p, "[data-del]", () => { D.reads = D.reads.filter(x => x.id !== r.id); forget(key); save(); location.hash = "#/read"; });
     },
     qs(p) {
-      const run = () => quiz(p, { title: "Câu hỏi đọc hiểu", qs: r.qs, kind: "reading", data: { text: full.slice(0, 7000) }, onDone: () => { hit("read"); save(); } });
+      const run = () => quiz(p, { title: "Câu hỏi đọc hiểu", qs: r.qs, kind: "reading", mk: [key, "qs"], data: { text: full.slice(0, 7000) }, onDone: () => { hit("read"); save(); } });
       if (r.qs?.length) return run();
       if (!hasKey()) { set(p, needKey("Tạo câu hỏi cho bài bạn dán")); return; }
       set(p, h`<button class="pri" data-mk>AI tạo 3 câu hỏi</button>`); on(p, "[data-mk]", async () => {
@@ -63,14 +64,14 @@ function article(el, r) {
       set(p, h`<p class="hint">Đọc to từng đoạn. Đọc rõ âm cuối và ngắt ở dấu câu. Bấm lại nút micro khi đọc xong.</p>${r.p.map((x, i) => h`<div class="card loud"><p class="model" lang="en">${x}</p><div class="btns"><button class="btn" data-m="${i}">${ic("sound")}Nghe mẫu</button></div><div class="sb" data-i="${i}"></div></div>`)}<div class="btns"><button class="pri" data-end disabled>Nộp chấm</button></div><div class="gr"></div>`);
       const end = $("[data-end]", p);
       on(p, "[data-m]", b => speak(r.p[+b.dataset.m]));
-      p.querySelectorAll(".sb").forEach(b => sayBox(b, r.p[+b.dataset.i], x => { done.set(+b.dataset.i, x); end.disabled = false; end.textContent = `Nộp chấm (${done.size}/${r.p.length} đoạn)`; }, { long: true }));
+      p.querySelectorAll(".sb").forEach(b => sayBox(b, r.p[+b.dataset.i], x => { done.set(+b.dataset.i, x); mark(key, "loud", x.score, { i: +b.dataset.i, of: r.p.length }); end.disabled = false; end.textContent = `Nộp chấm (${done.size}/${r.p.length} đoạn)`; }, { long: true }));
       end.onclick = () => { stop(); hit("read"); save(); end.disabled = true; const a = [...done].sort((x, y) => x[0] - y[0]), n = i => count(r.p[i]), tot = a.reduce((t, [i]) => t + n(i), 0); gradeInto($(".gr", p), "readaloud", { title: r.t, parts: a.map(([i, x]) => ({ expected: r.p[i].slice(0, 1200), heard: x.heard, score: x.score, wpm: x.wpm, longPauses: x.pauses, selfRated: !!x.self })) }, { local: Math.round(a.reduce((t, [i, x]) => t + x.score * n(i), 0) / tot) }).then(() => end.disabled = false); };
     },
     sum(p) {
       set(p, h`<p class="hint">Không nhìn lại bài, nói hoặc viết 3–5 câu tóm tắt bằng tiếng Anh.</p><div class="ab"></div><div class="gr"></div>`);
-      answerBox($(".ab", p), { rows: 5, ph: "This text is about...", onSend: (t, m) => { hit("read"); save(); gradeInto($(".gr", p), "summary", { title: r.t, source: full.slice(0, 7000), learner: t, ...m }); } });
+      answerBox($(".ab", p), { rows: 5, ph: "This text is about...", onSend: (t, m) => { hit("read"); save(); gradeInto($(".gr", p), "summary", { title: r.t, source: full.slice(0, 7000), learner: t, ...m }, { mk: [key, "sum"] }); } });
     },
   };
-  on(el, "[data-tab]", b => go(b.dataset.tab)); go("read"); return stop;
+  on(el, "[data-tab]", b => go(b.dataset.tab)); tabMarks(el, key); go("read"); return stop;
 }
 export default function (el, sub) { const r = sub && all().find(x => x.id === sub); return r ? article(el, r) : home(el); }

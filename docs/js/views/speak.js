@@ -7,6 +7,7 @@ import { speak, stopAll, listen, canListen, wpm } from "../speech.js";
 import { answerBox } from "../boxes.js";
 import { gradeInto } from "../grade.js";
 import { find } from "../words.js";
+import { badge, count as doneCount, PARTS } from "../done.js";
 import { okLv, tag, levelBar, wireLevel, none, FOR_AI } from "../level.js";
 
 // 5 từ đang ôn để dùng trong bài nói: ưu tiên từ ở bậc cao
@@ -15,16 +16,16 @@ const chips = t => t.length ? h`<p class="chips">Cố gắng dùng: ${t.map(w =>
 
 function home(el) {
   const all = topics.map(([t, v, lv], i) => ({ t, v, lv, i })), SC = scenes.filter(okLv), TP = all.filter(okLv);
-  set(el, h`${head("Nói", "Nhập vai các tình huống ở công ty, hoặc nói tự do theo chủ đề.")}${levelBar([...scenes, ...all])}<h2>Nhập vai với AI</h2><p class="use">Nói chuyện như ngoài đời, cuối buổi AI chấm điểm và sửa lỗi.</p>${hasKey() ? "" : needKey("Nhập vai")}
-    ${SC.length ? "" : none}<div class="cards">${SC.map(s => h`<a class="tile" href="#/speak/r-${s.id}">${disc(s.p)}<b lang="en">${s.t}</b><span>${s.vi}</span><em>${tag(s.lv)}</em></a>`)}</div>
-    <h2>Nói trôi chảy: 90 → 60 → 45 giây</h2><p class="use">Nói cùng một chủ đề ba lần, mỗi lần ngắn hơn. Lần sau bạn sẽ nói nhanh và ít ngập ngừng hơn.</p>
-    <div class="list two">${TP.map(({ t, v, lv, i }) => h`<a class="item" href="#/speak/t-${i}"><span><b lang="en">${t}</b><br>${v}</span><span class="end2">${tag(lv)}${ic("right")}</span></a>`)}</div>`);
+  set(el, h`${head("Nói", "Nhập vai các tình huống ở công ty, hoặc nói tự do theo chủ đề.")}${levelBar([...scenes, ...all])}<h2>Nhập vai với AI ${doneCount(SC.map(s => "s:r-" + s.id))}</h2><p class="use">Nói chuyện như ngoài đời, cuối buổi AI chấm điểm và sửa lỗi.</p>${hasKey() ? "" : needKey("Nhập vai")}
+    ${SC.length ? "" : none}<div class="cards">${SC.map(s => h`<a class="tile" href="#/speak/r-${s.id}">${disc(s.p)}<b lang="en">${s.t}</b><span>${s.vi}</span><em>${tag(s.lv)}</em>${badge("s:r-" + s.id, PARTS.one)}</a>`)}</div>
+    <h2>Nói trôi chảy: 90 → 60 → 45 giây ${doneCount(TP.map(x => "s:t-" + x.i))}</h2><p class="use">Nói cùng một chủ đề ba lần, mỗi lần ngắn hơn. Lần sau bạn sẽ nói nhanh và ít ngập ngừng hơn.</p>
+    <div class="list two">${TP.map(({ t, v, lv, i }) => h`<a class="item" href="#/speak/t-${i}"><span><b lang="en">${t}</b><br>${v}${badge("s:t-" + i, PARTS.one)}</span><span class="end2">${tag(lv)}${ic("right")}</span></a>`)}</div>`);
   wireLevel(el, home);
 }
 function role(el, s) {
   if (!hasKey()) { set(el, h`${back("speak", "Nói")}<h1 lang="en">${s.t}</h1>${needKey("Nhập vai")}`); return; }
   const T = targets(), log = [{ who: "ai", t: s.open }]; let busy = false, over = false;
-  set(el, h`${back("speak", "Nói")}<h1 lang="en">${s.t}</h1><p class="lead2">${tag(s.lv)} ${s.vi}</p><details class="mini" open><summary>Việc cần làm</summary><ul>${s.goals.map(g => h`<li>${g}</li>`)}</ul>${chips(T)}</details><div class="chat" aria-live="polite"></div><div class="tip"></div><div class="ab"></div><div class="btns"><button class="btn" data-hint>${ic("bulb")}Gợi ý câu trả lời</button><button class="btn" data-end>Kết thúc và chấm điểm</button></div><div class="gr"></div>`);
+  set(el, h`${back("speak", "Nói")}<h1 lang="en">${s.t}</h1><p class="lead2">${tag(s.lv)} ${s.vi}</p>${badge("s:r-" + s.id, PARTS.one)}<details class="mini" open><summary>Việc cần làm</summary><ul>${s.goals.map(g => h`<li>${g}</li>`)}</ul>${chips(T)}</details><div class="chat" aria-live="polite"></div><div class="tip"></div><div class="ab"></div><div class="btns"><button class="btn" data-hint>${ic("bulb")}Gợi ý câu trả lời</button><button class="btn" data-end>Kết thúc và chấm điểm</button></div><div class="gr"></div>`);
   const box = $(".chat", el);
   const add = (who, t) => { const d = document.createElement("div"); d.className = "bub " + who; d.lang = "en"; set(d, who === "ai" ? h`<span>${t}</span> ${t ? sayBtn(t) : ""}` : h`${t}`); box.append(d); d.scrollIntoView({ block: "nearest" }); return d; };
   const sys = () => `You are ${s.role}. Role-play a realistic workplace conversation with a Vietnamese software professional. Rules: stay in character; speak natural spoken English at this level: ${FOR_AI[s.lv] || FOR_AI.B1}; at most 2 short sentences per turn; ask only one question at a time; do not correct mistakes; react to what the learner says. Gently create chances to use these words: ${T.join(", ") || "none"}. The learner has made ${log.filter(m => m.who === "me").length} turns; after about 8 turns, close the conversation naturally. Reply with the spoken line only, no name, no stage directions.`;
@@ -44,13 +45,13 @@ function role(el, s) {
   on(el, "[data-end]", async b => {
     if (!log.some(m => m.who === "me")) { toast("Hãy nói ít nhất một câu trước khi chấm."); return; }
     over = true; stopAll(); b.disabled = true; $("[data-hint]", el).disabled = true; $(".ab", el).hidden = true; hit("speak"); save();
-    await gradeInto($(".gr", el), "roleplay", { scene: s.t, aiRole: s.role, goals: s.goals, targetWords: T, conversation: log.map(m => ({ [m.who === "ai" ? "partner" : "learner"]: m.t })) });
+    await gradeInto($(".gr", el), "roleplay", { scene: s.t, aiRole: s.role, goals: s.goals, targetWords: T, conversation: log.map(m => ({ [m.who === "ai" ? "partner" : "learner"]: m.t })) }, { mk: ["s:r-" + s.id, "main"] });
     $(".gr", el).scrollIntoView({ block: "start" });
   });
 }
 function free(el, i) {
   const [t, v, lv] = topics[i], T = targets(), LEN = [90, 60, 45], R = []; let L = null, tick = 0;
-  set(el, h`${back("speak", "Nói")}<h1 lang="en">${t}</h1><p class="lead2">${tag(lv)} ${v}</p>${chips(T)}<div class="rounds"></div><div class="now"></div><div class="gr"></div>`);
+  set(el, h`${back("speak", "Nói")}<h1 lang="en">${t}</h1><p class="lead2">${tag(lv)} ${v}</p>${badge("s:t-" + i, PARTS.one)}${chips(T)}<div class="rounds"></div><div class="now"></div><div class="gr"></div>`);
   const now = $(".now", el);
   const table = () => set($(".rounds", el), h`<ol class="rds">${LEN.map((s, k) => h`<li class="${k === R.length ? "cur" : ""}"><b>Lần ${k + 1}</b> ${s} giây${R[k] ? h`<span>${R[k].wpm ? `${R[k].wpm} từ/phút · ` : ""}${count(R[k].text)} từ${R[k].spoken ? ` · ${R[k].pauses} lần ngừng lâu` : ""}</span>` : ""}</li>`)}</ol>`);
   const round = () => {
@@ -81,7 +82,7 @@ function free(el, i) {
       if (fb.isConnected) set(fb, h`<div class="card"><h3>Góp ý trước lần 2</h3>${x.fixes.length ? h`<ul class="errs">${x.fixes.map(f => h`<li><del lang="en">${f.wrong || ""}</del> → <b lang="en">${f.fix}</b><small>${f.why || ""}</small></li>`)}</ul>` : h`<p>Không có lỗi lớn. Tốt lắm!</p>`}${x.phrases.length ? h`<p>Cụm nên dùng: ${x.phrases.map(p => h`<span class="chip" lang="en">${p}</span> `)}</p>` : ""}<p class="next">${ic("target")}<span>${x.tip}</span></p></div>`);
     } catch (e) { if (fb.isConnected) set(fb, h`<div class="note bad">${e.message}</div>`); }
   };
-  const finish = () => { set(now, ""); hit("speak"); save(); gradeInto($(".gr", el), "free", { topic: t, targetWords: T, spoken: R[0].spoken, rounds: R.map((r, k) => ({ seconds: LEN[k], wpm: r.wpm, pauses: r.pauses, text: r.text.slice(0, 2500) })) }); };
+  const finish = () => { set(now, ""); hit("speak"); save(); gradeInto($(".gr", el), "free", { topic: t, targetWords: T, spoken: R[0].spoken, rounds: R.map((r, k) => ({ seconds: LEN[k], wpm: r.wpm, pauses: r.pauses, text: r.text.slice(0, 2500) })) }, { mk: ["s:t-" + i, "main"] }); };
   round(); return () => clearInterval(tick);
 }
 export default function (el, sub = "") {
