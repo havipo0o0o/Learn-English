@@ -1,5 +1,5 @@
 // Tra từ khi bấm vào văn bản, xem thẻ từ, lưu từ mới vào lịch ôn.
-import { h, set, $, on, sheet, closeSheet, sayBtn, spin, toast, needKey } from "./ui.js";
+import { K, h, set, $, on, sheet, closeSheet, sayBtn, spin, toast, needKey } from "./ui.js";
 import { byForm, find, audio } from "./words.js";
 import { D, addWord, save, isDue, mastered } from "./store.js";
 import { ask, hasKey } from "./ai.js";
@@ -16,7 +16,7 @@ export const wordCard = x => h`<div class="wc">
 
 export function openWord(x) {
   const s = status(x.w), b = sheet(h`${wordCard(x)}<p class="line"><span class="dot ${s[1]}">${s[0]}</span></p>
-    <div class="btns">${D.p[x.w] ? "" : h`<button class="pri" data-add>Thêm vào lịch ôn</button>`}${x.pack === "mine" ? h`<button class="btn" data-del>Xóa từ này</button>` : ""}</div>`);
+    <div class="btns">${D.p[x.w] ? "" : h`<button class="pri" data-add${K("enter")}>Thêm vào lịch ôn</button>`}${x.pack === "mine" ? h`<button class="btn" data-del>Xóa từ này</button>` : ""}</div>`);
   on(b, "[data-add]", () => { addWord(x.w); toast(`Đã thêm "${x.w}" vào lịch ôn.`); closeSheet(); });
   on(b, "[data-del]", () => { D.custom = D.custom.filter(c => c.w !== x.w); delete D.p[x.w]; save(); closeSheet(); toast("Đã xóa."); dispatchEvent(new CustomEvent("le-refresh")); });
 }
@@ -36,12 +36,12 @@ export function saveCustom(r, ctx) {
 export function lookup(term, ctx) {
   term = term.trim(); const hit = find(term) || find(term.toLowerCase()) || (/\s/.test(term) ? null : byForm(term));
   if (hit) { openWord(hit); return; }
-  const b = sheet(h`<div class="line"><h2 lang="en">${term}</h2>${sayBtn(term)}</div>${ctx ? h`<p class="use" lang="en">${ctx}</p>` : ""}<div class="lk"></div>
+  const b = sheet(h`<div class="line"><h2 lang="en">${term}</h2>${sayBtn(term, { key: "w" })}</div>${ctx ? h`<p class="use" lang="en">${ctx}</p>` : ""}<div class="lk"></div>
     <form class="line"><input name="q" lang="en" placeholder="Tra cả cụm từ, ví dụ: look into" aria-label="Tra cụm từ khác"><button class="btn">Tra</button></form>`);
   $("form", b).onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) lookup(q, ctx); };
   const box = $(".lk", b);
   const manual = () => {
-    set(box, h`${hasKey() ? "" : needKey("Tra từ bằng AI")}<form class="line mn"><input name="vi" placeholder="Tự ghi nghĩa tiếng Việt" aria-label="Nghĩa tiếng Việt"><button class="btn">Lưu từ</button></form>`);
+    set(box, h`${hasKey() ? "" : needKey("Tra từ bằng AI")}<form class="line mn"><input name="vi" placeholder="Tự ghi nghĩa tiếng Việt" aria-label="Nghĩa tiếng Việt"><button class="btn" data-hk="Enter">Lưu từ</button></form>`);
     $(".mn", box).onsubmit = e => { e.preventDefault(); const vi = e.target.vi.value.trim(); if (vi) { saveCustom({ w: term.toLowerCase(), vi }, ctx); closeSheet(); } };
   };
   if (!hasKey()) { manual(); return; }
@@ -49,7 +49,7 @@ export function lookup(term, ctx) {
   explain(term, ctx).then(r => {
     if (!box.isConnected) return;
     const x = { ...r, p: "⭐", ex: r.ex ? [[r.ex, r.exVi]] : [] };
-    set(box, h`<p class="ipa">${r.w} ${r.ipa} <i>${r.pos}</i></p><p class="vi">${r.vi}</p><p class="use">${r.u}</p><p class="col" lang="en">${r.col}</p>${x.ex.map(([en, vi]) => h`<div class="ex">${sayBtn(en)}<p lang="en">${en}<small lang="vi">${vi}</small></p></div>`)}<button class="pri" data-save>Lưu vào lịch ôn</button>`);
+    set(box, h`<p class="ipa">${r.w} ${r.ipa} <i>${r.pos}</i></p><p class="vi">${r.vi}</p><p class="use">${r.u}</p><p class="col" lang="en">${r.col}</p>${x.ex.map(([en, vi]) => h`<div class="ex">${sayBtn(en, { key: "e" })}<p lang="en">${en}<small lang="vi">${vi}</small></p></div>`)}<button class="pri" data-save${K("enter")}>Lưu vào lịch ôn</button>`);
     on(box, "[data-save]", () => { saveCustom(r, ctx); closeSheet(); });
   }).catch(e => { if (box.isConnected) { toast(e.message); manual(); } });
 }

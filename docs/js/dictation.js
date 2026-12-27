@@ -1,5 +1,5 @@
 // Ô chép chính tả: dò từ trái sang, chỉ gợi ý từ sai hoặc thiếu đầu tiên rồi phát lại câu. Đáp án chỉ hiện khi người học đúng hết hoặc bấm xem.
-import { ic, h, set, $, on, diffView, toast } from "./ui.js";
+import { K, ic, h, set, $, on, diffView, toast } from "./ui.js";
 import { diff } from "./diff.js";
 
 const core = w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "");
@@ -15,13 +15,18 @@ export function dictBox(box, { en, vi, play, onDone }) {
     lvl.clear();
     set(box, h`<form class="dc"><textarea rows="2" lang="en" placeholder="Gõ câu bạn nghe được..." spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Câu bạn nghe được"></textarea>
       <div class="now2" aria-live="polite"></div>
-      <div class="btns"><button class="pri">Kiểm tra</button><button class="btn" type="button" data-more>${ic("bulb")}Gợi ý thêm</button><button class="btn" type="button" data-show>Xem đáp án</button></div></form><div class="res"></div>`);
+      <div class="btns"><button class="pri"${K("enter")}>Kiểm tra</button><button class="btn" type="button" data-more${K("g")}>${ic("bulb")}Gợi ý thêm</button><button class="btn" type="button" data-show${K("x")}>Xem đáp án</button></div></form><div class="res"></div>`);
     const f = $("form", box), ta = $("textarea", f), now = $(".now2", f);
     // Lỗi đầu tiên tính từ trái: {i: vị trí từ trong câu mẫu, x: từ đó} hoặc {extra: từ gõ thừa}
     const scan = d => {
-      let i = 0, prev = "";
-      for (const x of d.items) { if (x.st === "extra") return { extra: x.w, prev, i }; if (x.st !== "ok") return { i, x, prev }; prev = core(x.w); i++; }
-      return null;
+      let i = 0, prev = "", ex = "";   // ex: từ gõ thừa ngay trước vị trí đang xét
+      for (const x of d.items) {
+        if (x.st === "extra") { ex ||= x.w; continue; }
+        if (x.st !== "ok") return { i, prev, x: ex && x.st === "miss" ? { ...x, st: "bad", got: ex } : x };   // gõ thừa ở đúng chỗ thiếu từ: là gõ sai từ đó
+        if (ex) return { extra: ex, prev, i };
+        prev = core(x.w); i++;
+      }
+      return ex ? { extra: ex, prev, i } : null;
     };
     const view = (d, p) => {
       let i = 0; const total = d.items.filter(x => x.st !== "extra").length, good = d.items.filter(x => x.st === "ok").length; let extra = false;
@@ -42,7 +47,7 @@ export function dictBox(box, { en, vi, play, onDone }) {
       const W = d.items.filter(x => x.st !== "extra"), used = [...lvl].filter(([, l]) => l >= 2), pen = used.reduce((a, [i, l]) => a + (isFull(W[i].w, l) ? 1 : .5), 0);
       const score = Math.max(0, Math.round(d.score - 100 * pen / W.length));
       ta.disabled = true; ta.blur(); set(now, ""); $(".btns", f).hidden = true;
-      set($(".res", box), h`<p><b class="lead">${score}/100</b>${used.length ? h` <span class="use">Đã trừ điểm vì cần gợi ý thêm ở ${used.length} từ.</span>` : ""}</p>${diffView(d)}${vi ? h`<p class="use">${vi}</p>` : ""}<div class="btns"><button class="btn" type="button" data-redo>Làm lại câu này</button></div>`);
+      set($(".res", box), h`<p><b class="lead">${score}/100</b>${used.length ? h` <span class="use">Đã trừ điểm vì cần gợi ý thêm ở ${used.length} từ.</span>` : ""}</p>${diffView(d)}${vi ? h`<p class="use">${vi}</p>` : ""}<div class="btns"><button class="btn" type="button" data-redo${K("l")}>Làm lại câu này</button></div>`);
       on(box, "[data-redo]", () => { draw(); play(); });
       onDone({ score, expected: en, typed, hints: used.length });
     };

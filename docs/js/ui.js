@@ -13,7 +13,9 @@ export const words = s => (String(s).match(/[\p{L}\p{N}'’]+/gu) || []).length;
 // Icon nét, vẽ sẵn trong index.html
 export const ic = (n, f) => h`<svg class="ic${f ? " f" : ""}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 export const disc = n => h`<span class="disc">${ic(n)}</span>`;
-export const back = (to, t) => h`<a class="back" href="#/${to}">${ic("left")}${t}</a>`;
+// Gắn phím tắt cho nút. Chữ thứ hai là nhãn hiện trên nút, mặc định là phím đầu tiên
+export const K = (keys, label = keys.split(" ")[0]) => h` data-key="${keys}" data-hk="${label === "enter" ? "Enter" : label.toUpperCase()}"`;
+export const back = (to, t) => h`<a class="back"${K("b")} href="#/${to}">${ic("left")}${t}</a>`;
 // Đầu trang trên mảng màu trời
 export const head = (t, lead, extra = "") => h`<header class="hd"><h1>${t}</h1><p class="lead2">${lead}</p>${extra}</header>`;
 // Icon theo nhóm chủ đề
@@ -29,9 +31,10 @@ export function toast(t) {
 // Hộp thoại dùng chung (tra từ, xem từ)
 export function sheet(content) {
   const d = $("#sheet");
-  set(d, h`<div class="sheet-in"><button class="x" data-close aria-label="Đóng">${ic("x")}</button><div class="sheet-b"></div></div>`);
+  set(d, h`<div class="sheet-in"><button class="x" data-close aria-label="Đóng">${ic("x")}</button><div class="sheet-b" tabindex="-1" autofocus></div></div>`);
   const b = $(".sheet-b", d); set(b, content);
-  if (!d.open) d.showModal();
+  if (!d.open) d.showModal(); else b.focus();
+  d.scrollTop = d.firstElementChild.scrollTop = 0;
   return b;
 }
 export const closeSheet = () => { const d = $("#sheet"); if (d.open) d.close(); };
@@ -46,7 +49,7 @@ export const meter = (name, n) => h`<div class="meter" title="${name}: ${n}/100"
 export const diffView = d => h`<p class="diff" lang="en">${d.items.map(x => x.st === "extra" ? h`<ins title="Từ thừa">${x.w}</ins> ` : h`<span class="d-${x.st}"${x.got ? h` title="Nghe ra: ${x.got}"` : ""}>${x.w}</span> `)}</p>
 <p class="legend"><span class="d-ok">đúng</span> <span class="d-near">gần đúng</span> <span class="d-bad">sai</span> <span class="d-miss">thiếu</span>${d.items.some(x => x.st === "extra") ? h` <ins>thừa</ins>` : ""}</p>`;
 
-export const sayBtn = (text, { src, slow, label, key } = {}) => h`<button class="ico" type="button" data-say="${text}"${src ? h` data-src="${src}"` : ""}${slow ? h` data-slow="1"` : ""}${key ? h` data-key="${key}"` : ""} aria-label="${slow ? "Nghe chậm" : "Nghe"}" title="${slow ? "Nghe chậm" : "Nghe"}">${label || ic(slow ? "slow" : "sound")}</button>`;
+export const sayBtn = (text, { src, slow, label, key } = {}) => h`<button class="ico" type="button" data-say="${text}"${src ? h` data-src="${src}"` : ""}${slow ? h` data-slow="1"` : ""}${key ? K(key) : ""} aria-label="${slow ? "Nghe chậm" : "Nghe"}" title="${slow ? "Nghe chậm" : "Nghe"}">${label || ic(slow ? "slow" : "sound")}</button>`;
 
 // Văn bản bấm được từng từ để tra nghĩa
 export const tapText = (text, cls = () => "") => h`${String(text).split(/([A-Za-z][A-Za-z'’-]*)/).map((x, i) => i % 2 ? h`<span class="tw ${cls(x)}" data-tw="${x}">${x}</span>` : x)}`;

@@ -1,5 +1,5 @@
 // Hôm nay, Sổ lỗi, Chấm sau, Cài đặt.
-import { ic, disc, head, h, set, $, on, meter, spin, toast, sayBtn, needKey } from "../ui.js";
+import { K, ic, disc, head, h, set, $, on, meter, spin, toast, sayBtn, needKey } from "../ui.js";
 import { D, S, saveSet, getKey, setKey, dueWords, dueErrs, errResult, newQuota, streak, skill, day, save, toCode, fromCode, reset } from "../store.js";
 import { gradePending, card, kindName, gradeInto } from "../grade.js";
 import { hasKey, testKey } from "../ai.js";
@@ -29,7 +29,7 @@ export function today(el) {
   const week = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = new Date(); d.setDate(d.getDate() - i); return h`<li class="${D.days[day(-i)] ? "on" : ""} ${i ? "" : "now"}"><i>${D.days[day(-i)] ? ic("check") : ""}</i>${WD[d.getDay()]}</li>`; });
   set(el, h`<header class="hd hero"><div><h1>${nx ? `Hôm nay còn ${left.length} phần, khoảng ${left.reduce((a, x) => a + x.m, 0)} phút` : "Hôm nay bạn đã học đủ!"}</h1>
       <p class="lead2">${s > 1 ? `Bạn đã học ${s} ngày liên tiếp.` : "Học mỗi ngày một ít để nhớ lâu hơn."}</p>
-      <div class="btns">${nx ? h`<a class="pri" href="${nx.to}">${nx.go}</a>` : h`<a class="pri" href="#/vocab/practice">Luyện thêm</a>`}</div><ol class="week" aria-label="7 ngày qua">${week}</ol></div>
+      <div class="btns">${nx ? h`<a class="pri"${K("enter")} href="${nx.to}">${nx.go}</a>` : h`<a class="pri"${K("enter")} href="#/vocab/practice">Luyện thêm</a>`}</div><ol class="week" aria-label="7 ngày qua">${week}</ol></div>
     ${w ? h`<figure class="talk"><div class="b1"><blockquote lang="en">${w.m.a}<mark>${w.m.m}</mark>${w.m.b}</blockquote><p>${w.x.ex[w.k][1]}</p></div><figcaption class="b2"><button type="button" data-w><b lang="en">${w.x.w}</b><span>${w.x.vi}</span></button>${sayBtn(w.x.ex[w.k][0], { src: audio(w.x, w.k + 1) })}</figcaption></figure>` : ""}</header>
     ${hasKey() ? "" : h`<div class="note key">${ic("key")}<span>Nhập API key DeepSeek để AI chấm điểm và nói chuyện với bạn. <a href="#/settings">Mở Cài đặt</a></span></div>`}
     <div class="split"><section><h2>Lộ trình hôm nay</h2><ol class="plan">${tasks.map(x => h`<li class="${x.ok ? "done" : x === nx ? "cur" : ""}"><a href="${x.to}">${disc(x.ok ? "check" : x.i)}<span><b>${x.n}</b><br>${x.d}</span><em>${x.ok ? "Xong" : x === nx ? "Tiếp theo" : ic("right")}</em></a></li>`)}</ol></section>
@@ -44,14 +44,14 @@ export function errors(el) {
     if (i >= due.length) { set(el, h`<h1>Sổ lỗi</h1><div class="card mid"><p>${due.length ? "Bạn đã ôn hết lỗi của hôm nay." : D.errs.length ? "Hôm nay chưa có lỗi nào đến hạn ôn." : "Chưa có lỗi nào. Lỗi AI tìm thấy trong bài của bạn sẽ được gom vào đây."}</p></div>${list()}`); return; }
     const e = due[i++];
     set(el, h`<h1>Sổ lỗi</h1><div class="top"><span>Lỗi ${i}/${due.length}</span><span>${e.kind || ""}</span></div><div class="card"><p class="ask">Sửa lại cho đúng</p><p class="src" lang="en"><del>${e.wrong}</del></p><div class="ab"></div><div class="gr"></div><div class="af"></div></div>${list()}`);
-    const fin = ok => { errResult(e.id, ok); set($(".af", el), h`<p class="msg ${ok ? "ok" : "no"}">${ok ? "Tốt lắm! " : "Đáp án: "}<b lang="en">${e.fix}</b> ${sayBtn(e.fix)}</p><p class="use">${e.why}</p><div class="btns foot"><button class="pri" data-n data-key="enter">Tiếp</button></div>`); on(el, "[data-n]", next); };
+    const fin = ok => { errResult(e.id, ok); set($(".af", el), h`<p class="msg ${ok ? "ok" : "no"}">${ok ? "Tốt lắm! " : "Đáp án: "}<b lang="en">${e.fix}</b> ${sayBtn(e.fix, { key: "w" })}</p><p class="use">${e.why}</p><div class="btns foot"><button class="pri" data-n${K("enter")}>Tiếp</button></div>`); on(el, "[data-n]", next); };
     const ab = answerBox($(".ab", el), { rows: 2, send: "Kiểm tra", onSend: async (t, m) => { ab.busy(true); if (same(t, e.fix)) return fin(true); if (!hasKey()) return fin(false); const r = await gradeInto($(".gr", el), "fix", { wrong: e.wrong, knownCorrection: e.fix, reason: e.why, learner: t, ...m }); fin(!!r && r.score >= 80); } }); ab.focus();
   };
   next();
 }
 export function pending(el) {
   const draw = () => {
-    set(el, h`<h1>Chờ AI chấm</h1>${hasKey() ? "" : needKey("Chấm bài")}${D.pending.length ? h`<div class="btns"><button class="pri" data-all ${hasKey() ? "" : h`disabled`}>Chấm tất cả ${D.pending.length} bài</button><button class="btn" data-clr>Xóa hết</button></div><ul class="card plain">${D.pending.map(p => h`<li><b>${kindName(p.kind)}</b> · ${p.d}<br><span class="use" lang="en">${typeof p.data.learner === "string" ? p.data.learner.slice(0, 120) : p.data.title || ""}</span></li>`)}</ul>` : h`<div class="card mid"><p>Không có bài nào đang chờ.</p></div>`}<div class="out"></div>`);
+    set(el, h`<h1>Chờ AI chấm</h1>${hasKey() ? "" : needKey("Chấm bài")}${D.pending.length ? h`<div class="btns"><button class="pri" data-all${K("enter")} ${hasKey() ? "" : h`disabled`}>Chấm tất cả ${D.pending.length} bài</button><button class="btn" data-clr>Xóa hết</button></div><ul class="card plain">${D.pending.map(p => h`<li><b>${kindName(p.kind)}</b> · ${p.d}<br><span class="use" lang="en">${typeof p.data.learner === "string" ? p.data.learner.slice(0, 120) : p.data.title || ""}</span></li>`)}</ul>` : h`<div class="card mid"><p>Không có bài nào đang chờ.</p></div>`}<div class="out"></div>`);
     on(el, "[data-clr]", () => { D.pending = []; save(); draw(); });
     on(el, "[data-all]", async b => {
       b.disabled = true; const items = D.pending.slice(), res = []; const out = $(".out", el);

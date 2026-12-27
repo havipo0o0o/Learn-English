@@ -10,13 +10,14 @@ import read from "./views/read.js";
 import translate from "./views/translate.js";
 import { today, errors, pending, settings, theme } from "./views/misc.js";
 import { openAssistant } from "./assistant.js";
+import { openKeys } from "./keys.js";
 
 const V = { today, vocab, video, speak: speakV, read, translate, errors, pending, settings };
 const NAME = { today: "Hôm nay", vocab: "Từ vựng", video: "Nghe & nói theo", speak: "Nói", read: "Đọc", translate: "Dịch", errors: "Sổ lỗi", pending: "Chờ chấm", settings: "Cài đặt" };
 let leave = null;
 function route() {
   const [, name = "", sub = ""] = location.hash.replace(/\?.*$/, "").split("/"), v = V[name] ? name : "today";
-  stopAll(); closeSheet(); try { leave?.(); } catch {} leave = null;
+  stopAll(); closeSheet(); if (document.activeElement?.closest(".nav")) document.activeElement.blur(); try { leave?.(); } catch {} leave = null;
   const el = document.createElement("div"); el.className = "view v-" + v; $("#main").replaceChildren(el);   // phần tử mới: kết quả đến muộn của trang cũ không vẽ đè
   let s = sub; try { s = decodeURIComponent(sub); } catch {}
   const r = V[v](el, s || undefined); if (typeof r === "function") leave = r;
@@ -36,16 +37,8 @@ document.addEventListener("click", e => {
 $("#sheet").addEventListener("close", () => stopAll());
 $("#sheet").addEventListener("click", e => { if (e.target.closest("a[href^='#']")) closeSheet(); });
 let sel = ""; $("#ask").addEventListener("pointerdown", () => { sel = getSelection().toString().trim(); });
-$("#ask").onclick = () => { openAssistant($("#main").innerText, sel); sel = ""; };
-
-// Phím tắt: nút có data-key="w" được bấm khi gõ W
-document.addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest("input,textarea,select")) return;
-  let k = e.key.toLowerCase(); if (k === " ") k = "enter"; if (k === "enter" && e.target.closest("button,a,summary")) return;
-  if (!/^[a-z0-9]$|^enter$/.test(k)) return;
-  const root = $("#sheet").open ? $("#sheet") : $("#main"), b = [...root.querySelectorAll(`[data-key~="${k}"]`)].filter(x => !x.disabled && x.offsetParent).at(-1);
-  if (b) { e.preventDefault(); b.click(); }
-});
+$("#ask").onclick = () => { openAssistant($("#main").innerText, sel || getSelection().toString().trim()); sel = ""; };
+$("#keys").onclick = openKeys;
 
 if (location.search) history.replaceState(null, "", location.pathname + location.hash);
 theme(); route();

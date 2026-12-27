@@ -1,7 +1,7 @@
 // Chấm điểm bằng AI: tiêu chí từng loại bài, phiếu điểm chung, hàng chờ "chấm sau".
 import { D, save, addScore, addErr, demote, usedWord } from "./store.js";
 import { ask, hasKey } from "./ai.js";
-import { ic, h, set, on, spin, meter, tone, sayBtn } from "./ui.js";
+import { K, ic, h, set, on, spin, meter, tone, sayBtn } from "./ui.js";
 import { mark } from "./done.js";
 
 // k: kỹ năng, n: tên bài, crit: tiêu chí, how: hướng dẫn riêng cho AI
@@ -72,7 +72,7 @@ export const card = (kind, r) => h`<section class="score ${tone(r.score)}" aria-
   ${r.criteria.length ? h`<div class="meters">${r.criteria.map(c => meter(c.name, c.score))}</div>` : ""}
   ${r.errors.length ? h`<h4>Lỗi cần sửa</h4><ul class="errs">${r.errors.map(e => h`<li>${e.wrong ? h`<del lang="en">${e.wrong}</del> → ` : ""}<b lang="en">${e.fix}</b>${e.why ? h`<small>${e.why}</small>` : ""}</li>`)}</ul>` : ""}
   ${r.words.length ? h`<p class="chips">${r.words.map(w => h`<span class="chip ${w.ok ? "yes" : ""}">${w.ok ? ic("check") : "–"} ${w.w}</span>`)}</p>` : ""}
-  ${r.better ? h`<h4>Cách nói tự nhiên hơn</h4><div class="better">${sayBtn(r.better.slice(0, 600))}<p lang="en">${r.better}</p></div>` : ""}
+  ${r.better ? h`<h4>Cách nói tự nhiên hơn</h4><div class="better">${sayBtn(r.better.slice(0, 600), { key: "e" })}<p lang="en">${r.better}</p></div>` : ""}
   ${r.next ? h`<p class="next">${ic("target")}<span>${r.next}</span></p>` : ""}
   ${LOCAL.has(kind) ? h`<p class="fine">Điểm số do máy đếm chính xác, nhận xét do AI viết.</p>` : ""}
 </section>`;
@@ -90,7 +90,7 @@ export async function gradeInto(el, kind, data, { local, meta, mk } = {}) {
   set(el, spin("AI đang chấm..."));
   try { const r = await grade(kind, data, local); set(el, card(kind, r)); if (mk) mark(...mk, r.score); return r; }
   catch (e) {
-    set(el, h`<div class="note bad"><p>${e.message}</p><div class="btns"><button class="btn" data-retry>Thử lại</button><button class="btn" data-later>Để chấm sau</button></div></div>`);
+    set(el, h`<div class="note bad"><p>${e.message}</p><div class="btns"><button class="btn" data-retry${K("l")}>Thử lại</button><button class="btn" data-later>Để chấm sau</button></div></div>`);
     return new Promise(res => {
       on(el, "[data-retry]", () => gradeInto(el, kind, data, { local, meta, mk }).then(res));
       on(el, "[data-later]", () => res(wait("")));

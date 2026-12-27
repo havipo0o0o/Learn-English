@@ -1,6 +1,6 @@
 // Luyện một nguồn nghe (video hoặc hội thoại): nghe, chép chính tả, xem lời, shadowing, tóm tắt.
 // src: {key, id, title, segs:[{en, vi?, who?}], play(i,{slow}), playAll(onLine), stop(), qs?, edit?(i, patch), noText}
-import { ic, h, set, $, on, tapText, tone, sayBtn, spin, toast, needKey } from "./ui.js";
+import { K, ic, h, set, $, on, tapText, tone, sayBtn, spin, toast, needKey } from "./ui.js";
 import { dictBox } from "./dictation.js";
 import { mark, lines, tabMarks } from "./done.js";
 import { gradeInto } from "./grade.js";
@@ -15,14 +15,14 @@ const avg = a => Math.round(a.reduce((t, x) => t + x, 0) / a.length);
 export function practice(el, src) {
   const tabs = [["listen", "1. Nghe"], ["dict", "2. Chép"], ["text", "3. Lời & từ"], ["shadow", "4. Nói theo"], ["sum", "5. Tóm tắt"]];
   const st = { dict: { i: -1, r: [] }, shadow: { i: -1, r: [] } };
-  set(el, h`<div class="tabs" role="tablist">${tabs.map(([k, n]) => h`<button role="tab" data-tab="${k}">${n}</button>`)}</div><div class="pane"></div>`);
+  set(el, h`<div class="tabs" role="tablist">${tabs.map(([k, n], i) => h`<button role="tab" title="Alt ${i + 1}" data-tab="${k}">${n}</button>`)}</div><div class="pane"></div>`);
   const pane = $(".pane", el);
   const go = k => { src.stop(); el.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); set(pane, ""); const box = pane.appendChild(document.createElement("div")); ({ listen, dict, text, shadow, sum })[k](box, go); };
   on(el, "[data-tab]", b => go(b.dataset.tab));
 
   function listen(p) {
     set(p, h`<p class="hint">Nghe cả bài mà không nhìn lời. Lần đầu chỉ cần nắm ý chính, lần hai nghe thêm chi tiết.</p>
-      <div class="btns"><button class="pri" data-all data-key="w">${ic("play")}Nghe cả bài</button><button class="btn" data-stop>Dừng</button><button class="btn" data-nx>Sang phần chép</button></div>${src.qs ? h`<div class="q"></div>` : ""}`);
+      <div class="btns"><button class="pri" data-all${K("w")}>${ic("play")}Nghe cả bài</button><button class="btn" data-stop${K("s")}>Dừng</button><button class="btn" data-nx${K("n")}>Sang phần chép</button></div>${src.qs ? h`<div class="q"></div>` : ""}`);
     on(p, "[data-all]", () => src.playAll()); on(p, "[data-stop]", () => src.stop()); on(p, "[data-nx]", () => go("dict"));
     if (src.qs) quiz($(".q", p), { title: "Câu hỏi nghe hiểu", qs: src.qs, kind: "listening", mk: [src.key, "listen"], data: { dialogue: src.segs.map(s => (s.who ? s.who + ": " : "") + s.en) }, onDone: () => { hit("listen"); save(); } });
   }
@@ -36,20 +36,20 @@ export function practice(el, src) {
       if (s.i >= src.segs.length) { end(); return; }
       set(p, h`<div class="top"><span>Câu ${s.i + 1}/${src.segs.length}</span><span>${s.r.length ? `Trung bình ${avg(s.r.map(x => x.score))}` : ""}</span></div>
         <div class="sens" role="group" aria-label="Chọn câu">${src.segs.map((_, i) => h`<button type="button" data-go="${i}" ${i === s.i ? h`aria-current="true"` : ""}>${i + 1}</button>`)}</div>
-        <div class="btns"><button class="pri" data-p data-key="w">${ic("sound")}Nghe</button><button class="btn" data-ps data-key="q">${ic("slow")}Chậm</button></div><div class="step"></div>
-        <div class="btns foot"><button class="btn" data-prev ${s.i ? "" : h`disabled`}>Câu trước</button><button class="btn" data-next data-key="enter">Câu tiếp</button><button class="btn" data-end ${s.r.length ? "" : h`disabled`}>Nộp chấm (${s.r.length} câu)</button></div>`);
+        <div class="btns"><button class="pri" data-p${K("w")}>${ic("sound")}Nghe</button><button class="btn" data-ps${K("q")}>${ic("slow")}Chậm</button></div><div class="step"></div>
+        <div class="btns foot"><button class="btn" data-prev${K("p left")} ${s.i ? "" : h`disabled`}>Câu trước</button><button class="btn" data-next${K(k === "dict" ? "n right" : "n right enter")}>Câu tiếp</button><button class="btn" data-end${K("c")} ${s.r.length ? "" : h`disabled`}>Nộp chấm (${s.r.length} câu)</button></div>`);
       const i = s.i, bar = $(".sens", p), at = bar.children[i]; [...bar.children].forEach(dot); bar.scrollLeft = at.offsetLeft - bar.offsetLeft - bar.clientWidth / 2 + at.offsetWidth / 2;
       on(bar, "[data-go]", b => { src.stop(); s.i = +b.dataset.go; show(); });
       on(p, "[data-p]", () => src.play(i)); on(p, "[data-ps]", () => src.play(i, { slow: true }));
       on(p, "[data-prev]", () => { src.stop(); s.i--; show(); }); on(p, "[data-next]", () => { src.stop(); s.i++; show(); }); on(p, "[data-end]", end);
-      draw($(".step", p), src.segs[i], i, r => { s.r = s.r.filter(x => x.i !== i).concat({ i, ...r }); mark(src.key, k, r.score, { i, of: N }); dot(at, i); const b = $("[data-end]", p); b.disabled = false; b.textContent = `Nộp chấm (${s.r.length} câu)`; });
+      draw($(".step", p), src.segs[i], i, r => { s.r = s.r.filter(x => x.i !== i).concat({ i, ...r }); mark(src.key, k, r.score, { i, of: N }); dot(at, i); const x = $("[data-next]", p); x.dataset.key = "n right enter"; x.dataset.hk = "Enter"; const b = $("[data-end]", p); b.disabled = false; b.textContent = `Nộp chấm (${s.r.length} câu)`; });
       src.play(i);
     };
     const end = () => {
-      src.stop(); if (!s.r.length) { set(p, h`<div class="card mid"><p>Bạn chưa làm câu nào ở lượt này.</p><button class="pri" data-re>Làm lại từ đầu</button></div>`); on(p, "[data-re]", () => { s.i = 0; show(); }); return; }
+      src.stop(); if (!s.r.length) { set(p, h`<div class="card mid"><p>Bạn chưa làm câu nào ở lượt này.</p><button class="pri" data-re${K("enter")}>Làm lại từ đầu</button></div>`); on(p, "[data-re]", () => { s.i = 0; show(); }); return; }
       const rs = s.r.slice().sort((a, b) => a.i - b.i), sc = avg(rs.map(x => x.score));
       hit("listen"); save(); s.i = 0; s.r = [];
-      set(p, h`<h3>Kết quả ${rs.length} câu</h3><div class="gr"></div><div class="btns"><button class="btn" data-re>Làm lại</button></div>`);
+      set(p, h`<h3>Kết quả ${rs.length} câu</h3><div class="gr"></div><div class="btns"><button class="btn" data-re${K("l")}>Làm lại</button></div>`);
       on(p, "[data-re]", show); finish($(".gr", p), rs, sc);
     };
     show();
@@ -71,9 +71,9 @@ export function practice(el, src) {
   function text(p) {
     if (!src.segs.length) { set(p, src.noText); return; }
     const vi = src.segs.some(s => s.vi);
-    set(p, h`<p class="hint">Bấm vào từ để xem nghĩa và lưu vào lịch ôn.</p><div class="btns"><button class="btn" data-all>${ic("play")}Nghe và nhìn lời</button><button class="btn" data-stop>Dừng</button>${vi ? h`<label class="ck"><input type="checkbox" checked> Hiện nghĩa</label>` : ""}</div>
+    set(p, h`<p class="hint">Bấm vào từ để xem nghĩa và lưu vào lịch ôn.</p><div class="btns"><button class="btn" data-all${K("w")}>${ic("play")}Nghe và nhìn lời</button><button class="btn" data-stop${K("s")}>Dừng</button>${vi ? h`<label class="ck"${K("v")}><input type="checkbox" checked> Hiện nghĩa</label>` : ""}</div>
       <ol class="lines tap">${src.segs.map((s, i) => h`<li data-i="${i}"><button class="ico" data-l="${i}" aria-label="Nghe câu ${i + 1}">${ic("play")}</button><div data-ctx="${s.en}">${s.who ? h`<b class="who">${s.who}</b>` : ""}<p lang="en">${tapText(s.en)}</p>${s.vi ? h`<small>${s.vi}</small>` : ""}</div>${src.edit ? h`<button class="ico sm" data-ed="${i}" aria-label="Sửa câu ${i + 1}">${ic("pen")}</button>` : ""}</li>`)}</ol>
-      <div class="hunt">${hasKey() ? h`<button class="btn" data-hunt>${ic("spark")}AI chọn từ đáng học trong bài</button>` : needKey("Chọn từ đáng học bằng AI")}</div>`);
+      <div class="hunt">${hasKey() ? h`<button class="btn" data-hunt${K("g")}>${ic("spark")}AI chọn từ đáng học trong bài</button>` : needKey("Chọn từ đáng học bằng AI")}</div>`);
     const mark = i => { p.querySelectorAll("li.on").forEach(x => x.classList.remove("on")); const li = $(`li[data-i="${i}"]`, p); if (li) { li.classList.add("on"); li.scrollIntoView({ block: "nearest" }); } };
     on(p, "[data-l]", b => { mark(+b.dataset.l); src.play(+b.dataset.l); }); on(p, "[data-all]", () => src.playAll(mark)); on(p, "[data-stop]", () => src.stop());
     on(p, "input[type=checkbox]", b => p.querySelector(".lines").classList.toggle("novi", !b.checked), "change");
