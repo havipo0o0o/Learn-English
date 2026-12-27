@@ -1,5 +1,5 @@
 // Khởi động, điều hướng theo #/trang/muc, phím tắt.
-import { $, toast, closeSheet } from "./ui.js";
+import { $, h, set, toast, closeSheet } from "./ui.js";
 import { speak, stopAll } from "./speech.js";
 import { lookup, contextOf } from "./lookup.js";
 import { dueWords } from "./store.js";
@@ -47,7 +47,17 @@ document.addEventListener("keydown", e => {
   if (b) { e.preventDefault(); b.click(); }
 });
 
+if (location.search) history.replaceState(null, "", location.pathname + location.hash);
 theme(); route();
-if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener("controllerchange", () => toast("Web có bản mới. Tải lại trang để dùng."));
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+// Có bản mới: chưa chạm gì thì tải lại luôn; đang làm bài thì hiện nút và tải lại khi sang trang khác, để không mất chữ đang gõ
+const sw = navigator.serviceWorker; let used = false, asked = 0;
+for (const k of ["pointerdown", "keydown", "input"]) addEventListener(k, () => { used = true; }, { capture: true, once: true });
+if (sw?.controller) sw.addEventListener("controllerchange", () => {
+  if (!used) { location.reload(); return; }
+  if ($(".upd")) return;
+  const d = document.createElement("div"); d.className = "upd"; d.setAttribute("role", "status"); set(d, h`<span>Web có bản mới</span><button class="pri">Tải lại</button>`);
+  $("button", d).onclick = () => location.reload(); document.body.append(d); addEventListener("hashchange", () => location.reload());
+});
+if (sw && location.protocol === "https:") sw.register("sw.js").catch(() => {});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || Date.now() - asked < 6e5) return; asked = Date.now(); sw?.getRegistration().then(r => r?.update()).catch(() => {}); });
 navigator.storage?.persist?.().catch?.(() => {});
